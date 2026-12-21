@@ -1,0 +1,5 @@
+# 알뜰픽 (알픽) — 알뜰요금제·평생요금제 최저가 비교
+User-agent: *
+Allow: /
+
+Sitemap: https://altteul-pick.github.io/sitemap.xml
