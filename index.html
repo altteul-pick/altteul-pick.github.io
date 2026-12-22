@@ -390,10 +390,7 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .hv-hero-in{position:relative; z-index:1; width:100%; max-width:760px; margin:0 auto}
 @media (min-width:900px){ .hv-hero-in{max-width:1040px} }
 .hv-hero-top{display:flex; align-items:center; justify-content:space-between}
-.hv-logo{font-size:23px; font-weight:900; letter-spacing:-.055em; color:#fff; line-height:1}
-.hv-count{display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px;
-  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.18); color:#E3EDFF;
-  font-size:11.5px; font-weight:700; letter-spacing:-.01em}
+.hv-logo{font-size:23px; font-weight:900; letter-spacing:-.055em; color:#fff; line-height:1; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .hv-ic{display:block; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 .hv-search{margin-top:16px; display:flex; align-items:center; gap:9px; height:48px; padding:0 7px 0 14px;
   background:#fff; border-radius:15px; box-shadow:0 8px 22px rgba(15,35,95,.25)}
@@ -645,10 +642,7 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
   cursor:pointer; display:inline-flex; align-items:center; gap:2px; white-space:nowrap; -webkit-tap-highlight-color:transparent;
   transition:background .15s ease}
 .aback:active{background:rgba(255,255,255,.28)}
-.alogo{font-size:22px; font-weight:900; letter-spacing:-.055em; color:#fff; line-height:1}
-.acount{margin-left:auto; display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px;
-  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.18); color:#E3EDFF;
-  font-size:11.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap}
+.alogo{font-size:22px; font-weight:900; letter-spacing:-.055em; color:#fff; line-height:1; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
 
 /* ── 뷰 탭바 (둥근 세그먼트) ── */
 .vtabs{position:relative; z-index:2; margin:10px 0 0; padding:4px; display:flex; gap:3px; background:var(--b-card);
@@ -1052,8 +1046,7 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
   <header class="hv-hero">
     <div class="hv-hero-in">
       <div class="hv-hero-top">
-        <span class="hv-logo">알뜰픽</span>
-        <span class="hv-count" id="homeMeta">4,963개</span>
+        <a class="hv-logo" id="homeLogo" href="./" aria-label="알뜰픽 홈으로 이동">알뜰픽</a>
       </div>
       <form class="hv-search" id="homeSearchForm" role="search" autocomplete="off">
         <svg class="hv-ic" aria-hidden="true"><use href="#hv-i-search"/></svg>
@@ -1208,8 +1201,7 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 <header class="ahd" id="appHeader">
   <div class="ahd-in">
     <button type="button" class="aback" id="backHome" aria-label="홈으로 돌아가기">‹ 홈</button>
-    <div class="alogo">알뜰픽</div>
-    <span class="acount" id="hdMeta">4,963개 · 45사</span>
+    <a class="alogo" id="appLogo" href="./" aria-label="알뜰픽 홈으로 이동">알뜰픽</a>
   </div>
 </header>
 
@@ -2254,6 +2246,29 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     closeDetail(); closeFilter(); closeCompare();
     showScreen('home', true);
   }
+  /* 좌상단 사이트 이름(홈 히어로·앱 헤더) 클릭 시: 열린 시트/모달·키보드를 닫고
+     검색어·필터·탭·정렬·홈 자급제폰 필터를 초기 상태로 되돌린 뒤 메인 홈 최상단으로 복귀 */
+  function goHomeTop(){
+    closeDetail(); closeFilter(); closeCompare();
+    kbdTrapped=false;
+    try{ if(searchInputEl && document.activeElement===searchInputEl) searchInputEl.blur(); }catch(e){}
+    resetForHome();
+    if(homeSearchEl){ clearTimeout(homeSearchEl.__t); homeSearchEl.value=''; }
+    if(typeof syncSearchClear==='function') syncSearchClear();
+    var gchips=document.querySelectorAll('.ap-gear-chip[data-ap-gear-filter]');
+    for(var i=0;i<gchips.length;i++){
+      var on=gchips[i].getAttribute('data-ap-gear-filter')==='all';
+      gchips[i].classList.toggle('on', on);
+      gchips[i].setAttribute('aria-pressed', on?'true':'false');
+    }
+    var gitems=document.querySelectorAll('#apGearGrid .ap-gear-item');
+    for(var j=0;j<gitems.length;j++) gitems[j].removeAttribute('hidden');
+    refilter();
+    if(screen==='app'){ showScreen('home', true); }
+    else { syncQuickScroll(); }
+    try{ history.replaceState({screen:'home'}, '', location.pathname + location.search); }catch(e){}
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
   function baseState(){
     return { net:'ALL', carrier:-1, tech:-1, data:'ALL', qos:-2, cat:'ALL', voice:false, life:false, noPb:false,
              hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life' };
@@ -2392,6 +2407,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     var hgo=t.closest && t.closest('[data-go]');
     if(hgo){ applyPreset(hgo.getAttribute('data-go')); return; }
     if(t.closest && t.closest('#backHome')){ goHome(); return; }
+    if(t.closest && t.closest('#homeLogo, #appLogo')){ e.preventDefault(); goHomeTop(); return; }
     var mseg=t.closest && t.closest('#matrixView .msegbtn');
     if(mseg){
       var msk=mseg.getAttribute('data-mseg');
@@ -2472,6 +2488,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     if(cardEl){ var ci=+cardEl.getAttribute('data-i'); if(!isNaN(ci)) openDetail(ci); return; }
   });
   document.addEventListener('keydown', function(e){
+    if((e.key===' ' || e.key==='Spacebar') && e.target && e.target.closest && e.target.closest('#homeLogo, #appLogo')){ e.preventDefault(); goHomeTop(); return; }
     if(e.key==='Escape'){
       if(document.getElementById('detailSheet').classList.contains('show')) closeDetail();
       else if(document.getElementById('filterSheet').classList.contains('show')) closeFilter();
@@ -2556,7 +2573,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   subBarEl=document.getElementById('subBar');
   subChipsEl=document.getElementById('subChips');
   subHeadEl=document.getElementById('subHead');
-  document.getElementById('hdMeta').textContent = won(R.length)+'개 · '+CAR.length+'사';
+  var hdMetaEl=document.getElementById('hdMeta'); if(hdMetaEl) hdMetaEl.textContent = won(R.length)+'개 · '+CAR.length+'사';
 
   buildSheetChips();
   buildRank();
@@ -2668,12 +2685,12 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa5') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa5', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa6') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa6', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261222-pwa5', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261222-pwa6', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
