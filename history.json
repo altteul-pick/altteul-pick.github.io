@@ -6,17 +6,8 @@
   {
    "key": "1gb",
    "label": "1GB+",
-   "lifetimeCount": 1079,
+   "lifetimeCount": 600,
    "top5": [
-    {
-     "carrier": "조이텔",
-     "name": "JOY 500분 5GB",
-     "price": 500,
-     "dataText": "월 5GB",
-     "qos": "차단·과금",
-     "voice": "500분",
-     "url": "https://pyungyo.com/plans/joytel-724/"
-    },
     {
      "carrier": "모나",
      "name": "5G_모나210분4.5G",
@@ -36,15 +27,6 @@
      "url": "https://www.mvnohub.kr/product/products/5282.do"
     },
     {
-     "carrier": "조이텔",
-     "name": "JOY 500분 7GB",
-     "price": 700,
-     "dataText": "월 7GB",
-     "qos": "차단·과금",
-     "voice": "500분",
-     "url": "https://pyungyo.com/plans/joytel-725/"
-    },
-    {
      "carrier": "모나",
      "name": "5G_모나400분4.5G",
      "price": 700,
@@ -52,40 +34,6 @@
      "qos": "차단·과금",
      "voice": "400분",
      "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ1008491"
-    }
-   ]
-  },
-  {
-   "key": "5gb",
-   "label": "5GB+",
-   "lifetimeCount": 885,
-   "top5": [
-    {
-     "carrier": "조이텔",
-     "name": "JOY 500분 5GB",
-     "price": 500,
-     "dataText": "월 5GB",
-     "qos": "차단·과금",
-     "voice": "500분",
-     "url": "https://pyungyo.com/plans/joytel-724/"
-    },
-    {
-     "carrier": "아이즈모바일",
-     "name": "아이즈우정(300분/5G)",
-     "price": 550,
-     "dataText": "월 5GB",
-     "qos": "차단·과금",
-     "voice": "300분",
-     "url": "https://www.mvnohub.kr/product/products/5282.do"
-    },
-    {
-     "carrier": "조이텔",
-     "name": "JOY 500분 7GB",
-     "price": 700,
-     "dataText": "월 7GB",
-     "qos": "차단·과금",
-     "voice": "500분",
-     "url": "https://pyungyo.com/plans/joytel-725/"
     },
     {
      "carrier": "아이즈모바일",
@@ -97,39 +45,73 @@
      "url": "https://www.uplusmvno.com/plan/plan-list/detail?mvnopPpId=CP0000000918&mvnopPtnId=PC0000000001"
     },
     {
-     "carrier": "티플러스",
-     "name": "티플 가성비(300분/6GB)_평생요금",
+     "carrier": "알비레오모바일",
+     "name": "알비 심플 5GB/100분 세모통",
      "price": 990,
-     "dataText": "월 6GB",
+     "dataText": "월 5GB",
+     "qos": "차단·과금",
+     "voice": "100분",
+     "url": "https://www.albireomobile.com/plan/PC1HB00051_ALBR"
+    }
+   ]
+  },
+  {
+   "key": "5gb",
+   "label": "5GB+",
+   "lifetimeCount": 486,
+   "top5": [
+    {
+     "carrier": "아이즈모바일",
+     "name": "아이즈우정(300분/5G)",
+     "price": 550,
+     "dataText": "월 5GB",
      "qos": "차단·과금",
      "voice": "300분",
-     "url": "https://pyungyo.com/plans/tplus-B0B978582B8FA2062418D043A7A0E89CF4825ADFF003EFCA791940FB253F1D7749DC134C2AE32626544DC2DBB096F04CD348F1770D9381FDD7A92F585AE26616/"
+     "url": "https://www.mvnohub.kr/product/products/5282.do"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "세이브머니유심(100분/5GB)",
+     "price": 880,
+     "dataText": "월 5GB",
+     "qos": "차단·과금",
+     "voice": "100분",
+     "url": "https://www.uplusmvno.com/plan/plan-list/detail?mvnopPpId=CP0000000918&mvnopPtnId=PC0000000001"
+    },
+    {
+     "carrier": "알비레오모바일",
+     "name": "알비 심플 5GB/100분 세모통",
+     "price": 990,
+     "dataText": "월 5GB",
+     "qos": "차단·과금",
+     "voice": "100분",
+     "url": "https://www.albireomobile.com/plan/PC1HB00051_ALBR"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[L]그란데(200분/6GB)",
+     "price": 1100,
+     "dataText": "월 6GB",
+     "qos": "차단·과금",
+     "voice": "200분",
+     "url": "https://www.uplusmvno.com/plan/plan-list/detail?mvnopPpId=CP0000001035&mvnopPtnId=PC0000000001"
+    },
+    {
+     "carrier": "알비레오모바일",
+     "name": "알비 심플 7GB/100분 세모통",
+     "price": 1490,
+     "dataText": "월 7GB",
+     "qos": "차단·과금",
+     "voice": "100분",
+     "url": "https://www.albireomobile.com/plan/PC1HB00050_ALBR"
     }
    ]
   },
   {
    "key": "7gb1",
    "label": "7GB+ · 1Mbps",
-   "lifetimeCount": 241,
+   "lifetimeCount": 121,
    "top5": [
-    {
-     "carrier": "A모바일",
-     "name": "A 갓성비 유독 7GB+",
-     "price": 5000,
-     "dataText": "월 7GB + 1Mbps",
-     "qos": "1Mbps",
-     "voice": "300분",
-     "url": "https://pyungyo.com/plans/a-mobile-81603/"
-    },
-    {
-     "carrier": "A모바일",
-     "name": "A 갓성비 유독 10GB+",
-     "price": 5999,
-     "dataText": "월 10GB + 1Mbps",
-     "qos": "1Mbps",
-     "voice": "200분",
-     "url": "https://pyungyo.com/plans/a-mobile-81604/"
-    },
     {
      "carrier": "KG모바일",
      "name": "[평생할인] 데이터 마음대로 (10GB+/100분)",
@@ -156,13 +138,31 @@
      "qos": "1Mbps",
      "voice": "200분",
      "url": "https://www.moyoplan.com/plans/36306?perceivedToggle=true"
+    },
+    {
+     "carrier": "KG모바일",
+     "name": "[평생할인] 데이터 마음대로 (10GB+/300분)",
+     "price": 6800,
+     "dataText": "월 10GB + 1Mbps",
+     "qos": "1Mbps",
+     "voice": "300분",
+     "url": "https://www.moyoplan.com/plans/27296?perceivedToggle=true"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[L]무한7GB+",
+     "price": 6900,
+     "dataText": "월 7GB + 1Mbps",
+     "qos": "1Mbps",
+     "voice": "무제한",
+     "url": "https://eyes.co.kr/payplan/info_view/219/C01"
     }
    ]
   },
   {
    "key": "11gb3",
    "label": "11GB+매일2GB · 3Mbps",
-   "lifetimeCount": 89,
+   "lifetimeCount": 39,
    "top5": [
     {
      "carrier": "찬스모바일",
@@ -174,33 +174,6 @@
      "url": "https://chancemobile.co.kr/view/plan/phone_plan_detail.aspx?gdcd=LPZ1004837&poscd=ffa6c81f5b945854a4bc852a8e724aea"
     },
     {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 11GB+일2GB+_밀리의서재",
-     "price": 23900,
-     "dataText": "월 11GB + 매일 2GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL238I516_29/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 11GB+일2GB+_CU20% 할인",
-     "price": 23900,
-     "dataText": "월 11GB + 매일 2GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL247T543_13/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 11GB+일2GB+_모아진 무제한",
-     "price": 23900,
-     "dataText": "월 11GB + 매일 2GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL256B793_3/"
-    },
-    {
      "carrier": "티플러스",
      "name": "티플 완전마음껏11G＋_평생",
      "price": 23900,
@@ -208,13 +181,40 @@
      "qos": "3Mbps",
      "voice": "무제한",
      "url": "https://www.phoneb.co.kr/detail/1401780"
+    },
+    {
+     "carrier": "모나",
+     "name": "코나아이데이터11G+일2G",
+     "price": 24800,
+     "dataText": "월 11GB + 매일 2GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "무제한",
+     "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ0018383"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[L]무한11GB+",
+     "price": 25500,
+     "dataText": "월 11GB + 매일 2GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "무제한",
+     "url": "https://eyes.co.kr/payplan/info_view/220/C01"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[K]무한11GB+ 밀리의서재",
+     "price": 25900,
+     "dataText": "월 11GB + 매일 2GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "무제한",
+     "url": "https://eyes.co.kr/payplan/info_view/277/C01"
     }
    ]
   },
   {
    "key": "15gb3",
    "label": "15GB+ · 3Mbps",
-   "lifetimeCount": 163,
+   "lifetimeCount": 73,
    "top5": [
     {
      "carrier": "아이즈모바일",
@@ -226,33 +226,6 @@
      "url": "https://eyes.co.kr/payplan/info_view/217/C01"
     },
     {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 15GB+/100분_밀리의서재",
-     "price": 19900,
-     "dataText": "월 15GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "100분",
-     "url": "https://pyungyo.com/plans/shakemobile-PL23AO885_18/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 15GB+/100분_CU20% 할인",
-     "price": 19900,
-     "dataText": "월 15GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "100분",
-     "url": "https://pyungyo.com/plans/shakemobile-PL247T537_6/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 15GB+/100분_모아진 무제한",
-     "price": 19900,
-     "dataText": "월 15GB + 3Mbps",
-     "qos": "3Mbps",
-     "voice": "100분",
-     "url": "https://pyungyo.com/plans/shakemobile-PL2594279_2/"
-    },
-    {
      "carrier": "모나",
      "name": "코나아이데이터15G",
      "price": 19900,
@@ -260,58 +233,85 @@
      "qos": "3Mbps",
      "voice": "100분",
      "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ0018381"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[L]무한300분/15GB+",
+     "price": 20900,
+     "dataText": "월 15GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "300분",
+     "url": "https://eyes.co.kr/payplan/info_view/218/C01"
+    },
+    {
+     "carrier": "모나",
+     "name": "코나아이데이터300분15G+",
+     "price": 21900,
+     "dataText": "월 15GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "300분",
+     "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ1004587"
+    },
+    {
+     "carrier": "KG모바일",
+     "name": "[평생할인] 데이터 마음대로 (15GB+/100분)",
+     "price": 22100,
+     "dataText": "월 15GB + 3Mbps",
+     "qos": "3Mbps",
+     "voice": "100분",
+     "url": "https://www.moyoplan.com/plans/26360?perceivedToggle=true"
     }
    ]
   },
   {
    "key": "100gb5",
    "label": "100GB+ · 5Mbps",
-   "lifetimeCount": 121,
+   "lifetimeCount": 57,
    "top5": [
     {
-     "carrier": "비즈인모바일",
-     "name": "[평생]비즈인_100GB+5Mbps(밀리의서재)",
-     "price": 25000,
+     "carrier": "티플러스",
+     "name": "5G 티플온 150GB+_평생프로모션!",
+     "price": 26000,
+     "dataText": "월 150GB + 5Mbps",
+     "qos": "5Mbps",
+     "voice": "무제한",
+     "url": "https://www.mvnohub.kr/product/products/7505.do"
+    },
+    {
+     "carrier": "티플러스",
+     "name": "5G 티플온 150GB+_평생 할인",
+     "price": 26000,
+     "dataText": "월 150GB + 5Mbps",
+     "qos": "5Mbps",
+     "voice": "무제한",
+     "url": "https://www.moyoplan.com/plans/36649?perceivedToggle=true"
+    },
+    {
+     "carrier": "아이즈모바일",
+     "name": "[L]5G 아이즈팩 150GB+",
+     "price": 26000,
+     "dataText": "월 150GB + 5Mbps",
+     "qos": "5Mbps",
+     "voice": "무제한",
+     "url": "https://eyes.co.kr/payplan/info_view/10693/C01"
+    },
+    {
+     "carrier": "KG모바일",
+     "name": "[일반] 유심 5G 125GB+_평생할인",
+     "price": 26900,
+     "dataText": "월 125GB + 5Mbps",
+     "qos": "5Mbps",
+     "voice": "무제한",
+     "url": "https://www.uplusmvno.com/plan/plan-list/detail?mvnopPpId=CP0000005980&mvnopPtnId=PC0000000013"
+    },
+    {
+     "carrier": "티플러스",
+     "name": "티플 100G＋_평생할인",
+     "price": 27900,
      "dataText": "월 100GB + 5Mbps",
      "qos": "5Mbps",
      "voice": "무제한",
-     "url": "https://pyungyo.com/plans/bizinm-100011/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 일 5GB+",
-     "price": 25900,
-     "dataText": "월 매일 5GB + 5Mbps",
-     "qos": "5Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL22CN757_17/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 100GB+_밀리의서재",
-     "price": 25900,
-     "dataText": "월 100GB + 5Mbps",
-     "qos": "5Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-4-2-x51add9/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 100GB+_CU20% 할인",
-     "price": 25900,
-     "dataText": "월 100GB + 5Mbps",
-     "qos": "5Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL248T728_16/"
-    },
-    {
-     "carrier": "쉐이크모바일",
-     "name": "쉐이크 LTE 100GB+_모아진 무제한",
-     "price": 25900,
-     "dataText": "월 100GB + 5Mbps",
-     "qos": "5Mbps",
-     "voice": "무제한",
-     "url": "https://pyungyo.com/plans/shakemobile-PL2584118_7/"
+     "url": "https://www.phoneb.co.kr/detail/1954613"
     }
    ]
   },
@@ -324,20 +324,20 @@
  ],
  "extra": {
   "unlimitedAllPlans": 7,
-  "lifetimeTotal": 1108,
-  "totalPlans": 6783
+  "lifetimeTotal": 615,
+  "totalPlans": 4963
  },
  "history": [
   {
    "date": "2026-12-22",
-   "lifetimeTotal": 1108,
+   "lifetimeTotal": 615,
    "lowest": {
     "1gb": 500,
-    "5gb": 500,
-    "7gb1": 5000,
+    "5gb": 550,
+    "7gb1": 6500,
     "11gb3": 22750,
     "15gb3": 18900,
-    "100gb5": 25000,
+    "100gb5": 26000,
     "unlim": null
    }
   }
