@@ -1786,11 +1786,21 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     }
     subBarEl.hidden=false;
   }
+  // 필터·검색이 하나라도 적용돼 있는지 — '통신사별' 묶음 보기에서도 적용 시 묶음을 자동으로 풀어 평면 리스트로 보여준다
+  function hasActiveFilter(){
+    return state.net!=='ALL' || state.carrier!==-1 || state.tech!==-1 || state.data!=='ALL' || state.qos!==-2 ||
+      state.cat!=='ALL' || state.voice || state.life || state.noPb || state.hasEvt ||
+      state.opt!=='ALL' || state.subOpt!=null || state.card>0 || state.minData!==null || state.maxData!==null ||
+      state.qosCat!=null || state.priceMax!=null || state.usimFree || state.esim || state.pbOnly ||
+      !!(state.q && state.q.length);
+  }
   function render(){
     var total=filtered.length;
     resultCount.innerHTML = '조건에 맞는 요금제 <b>'+won(total)+'</b>개';
     resultShown.textContent = '';
     var v=state.view, isList=(v==='list'), isMatrix=(v==='matrix'), isGroup=(v==='group'), isRank=(v==='rank');
+    var ungroup = isGroup && hasActiveFilter();   // 전체 상태는 회사별 묶음 유지, 필터·검색 적용 시 묶음 해제(평면 리스트)
+    var showList = isList || ungroup;
     updateCondChip();
     updateFilterBadge();
     renderSubBar();
@@ -1802,14 +1812,14 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     quickBar.hidden=isRank;
     resultHead.hidden=isRank;
     searchBarEl.hidden=isRank;
-    listEl.style.display = isList ? '' : 'none';
+    listEl.style.display = showList ? '' : 'none';
     matrixEl.hidden = !isMatrix;
-    groupEl.hidden = !isGroup;
+    groupEl.hidden = !(isGroup && !ungroup);
     rankEl.hidden = !isRank;
     moreWrap.hidden = true; emptyEl.hidden = true;
     if(isRank){ renderRank(); return; }
     if(isMatrix){ renderMatrix(); return; }
-    if(isGroup){ renderGroups(); return; }
+    if(isGroup && !ungroup){ renderGroups(); return; }
     if(total===0){ listEl.innerHTML=''; emptyEl.hidden=false; return; }
     var upTo=Math.min(total, state.shown), html='';
     for(var k=0;k<upTo;k++) html += cardHtml(filtered[k]);
@@ -2686,12 +2696,12 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa6') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa6', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa7') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa7', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261222-pwa6', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261222-pwa7', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
