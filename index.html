@@ -628,6 +628,21 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .condchip{min-height:34px; max-width:100%; border-radius:999px; background:var(--b-tint-blue); color:var(--b-blue-d);
   border:1px solid var(--b-tint-blue-line); font:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.01em; padding:0 12px;
   cursor:pointer; text-align:left}
+/* ── 구독·혜택 옵션 세부 브랜드(서브) 칩 바 ── */
+.subbar{margin:8px 0 0; padding:8px 9px 9px 11px; background:var(--b-card); border:1px solid var(--b-line2); border-radius:16px; box-shadow:var(--b-shadow-sm)}
+.subhead{margin:0 2px 6px; font-size:11px; font-weight:800; letter-spacing:-.01em; color:var(--b-sub); line-height:1.3}
+.subhead b{color:var(--b-blue-d); font-weight:800}
+.subchips{display:flex; gap:5px; align-items:center; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:1px 1px 2px}
+.subchips::-webkit-scrollbar{display:none}
+.subchip{flex:0 0 auto; min-height:34px; padding:0 11px; border:1px solid var(--b-line2); border-radius:999px; background:var(--b-fill2);
+  color:var(--b-ink2); font:inherit; font-size:12px; font-weight:700; letter-spacing:-.02em; display:inline-flex; align-items:center; gap:4px;
+  cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  transition:background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease}
+.subchip .n{font-size:10.5px; font-weight:700; color:var(--b-faint); letter-spacing:0}
+.subchip.on{background:var(--b-grad); border-color:transparent; color:#fff; font-weight:800; box-shadow:0 3px 8px rgba(37,99,235,.24)}
+.subchip.on .n{color:rgba(255,255,255,.85)}
+.subchip:active{transform:scale(.985)}
+@media (min-width:760px){ .subchips{flex-wrap:wrap; overflow-x:visible} }
 .resulthead{margin:12px 2px 8px; font-size:12px; color:var(--b-sub); display:flex; justify-content:space-between; align-items:baseline; gap:8px}
 .resulthead b{color:var(--b-ink); font-size:13.5px; font-weight:800; letter-spacing:-.02em}
 .cardnote{font-size:11.5px; color:var(--b-violet); margin:-2px 0 8px; line-height:1.5; font-weight:600}
@@ -1131,6 +1146,11 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 
   <div class="condrow" id="condRow" hidden><button type="button" class="condchip" id="condChip"></button></div>
 
+  <div class="subbar" id="subBar" hidden>
+    <div class="subhead" id="subHead"></div>
+    <div class="subchips" id="subChips" role="group" aria-label="세부 브랜드 필터"></div>
+  </div>
+
   <div class="resulthead" id="resultHead"><span id="resultCount">불러오는 중…</span><span id="resultShown"></span></div>
   <div class="cardnote" id="cardNote" hidden></div>
 
@@ -1282,8 +1302,8 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   //      21 links [[labelIdx,url]],22 evt [[type,tIdx,sIdx]],23 evtFlags,24 optIds
 
   var state = { net:'ALL', carrier:-1, tech:-1, data:'ALL', qos:-2, cat:'ALL', voice:false, life:false, noPb:false,
-                hasEvt:false, opt:'ALL', card:0, q:'', sort:'price', view:'list', shown:50, months:12, minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false };
-  var DRAFT_KEYS = ['tech','data','qos','voice','life','noPb','hasEvt','opt','card','months'];
+                hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', sort:'price', view:'list', shown:50, months:12, minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life' };
+  var DRAFT_KEYS = ['tech','data','qos','voice','life','noPb','hasEvt','opt','subOpt','card','months'];
   var filtered = [];
   var favs = {};
   var SEARCH = [];
@@ -1414,7 +1434,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     if(st.net!=='ALL' && r[1]!==st.net) return false;
     if(st.carrier!==-1 && r[0]!==st.carrier) return false;
     if(st.tech!==-1 && r[2]!==st.tech) return false;
-    if(st.cat==='period' && !(r[20] & 2)) return false;
+    if(st.view!=='matrix' && st.cat==='period' && !(r[20] & 2)) return false;
     if(st.qos!==-2){
       if(st.qos===-1){ if(r[6]!==-1) return false; }
       else if(r[6]!==st.qos) return false;
@@ -1441,13 +1461,20 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
       if(st.data==='qos' && !(d>=9999 || r[6]>=0)) return false;
     }
     if(st.voice && !r[9]) return false;
-    if(st.life && r[11]!==-1) return false;
+    if(st.view==='matrix'){
+      if(st.mseg==='period'){ if(!(r[11] > 0)) return false; }
+      else if(r[11]!==-1) return false;
+    } else if(st.life && r[11]!==-1) return false;
     if(st.noPb && r[13]) return false;
     if(st.hasEvt && !((r[22] && r[22].length) || r[19]===0)) return false;
     if(st.opt!=='ALL'){
       var ids=r[24];
       if(!ids || !ids.length) return false;
-      if(st.opt!=='all'){
+      if(st.subOpt!=null){
+        var hasSub=false;
+        for(var k2=0;k2<ids.length;k2++){ if(ids[k2]===st.subOpt){ hasSub=true; break; } }
+        if(!hasSub) return false;
+      } else if(st.opt!=='all'){
         var mask=OPT_MASK[st.opt], ok=false;
         for(var k=0;k<ids.length;k++){ if(OPTS[ids[k]][2] & mask){ ok=true; break; } }
         if(!ok) return false;
@@ -1550,14 +1577,14 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     if(state.qosCat==='3') parts.push('3Mbps');
     if(state.qosCat==='5') parts.push('5Mbps');
     if(state.qosCat==='10') parts.push('10Mbps');
-    if(state.opt!=='ALL'){ var lbl=state.opt; for(var c=0;c<OPT_CATS.length;c++) if(OPT_CATS[c][0]===state.opt) lbl=OPT_CATS[c][1]; parts.push('옵션 '+lbl); }
+    if(state.opt!=='ALL'){ var lbl=state.opt; for(var c=0;c<OPT_CATS.length;c++) if(OPT_CATS[c][0]===state.opt) lbl=OPT_CATS[c][1]; if(state.subOpt!=null && OPTS[state.subOpt]) lbl+=' · '+OPTS[state.subOpt][1]; parts.push('옵션 '+lbl); }
     if(state.hasEvt) parts.push('이벤트·혜택');
     if(state.tech!==-1) parts.push(TECHS[state.tech]);
     if(state.data!=='ALL') parts.push(state.data==='low'?'~3GB':(state.data==='mid'?'5~15GB':'무제한(QoS)'));
     if(state.qos!==-2) parts.push('QoS '+(state.qos===-1?'차단·과금':QOS[state.qos]));
     if(state.voice) parts.push('통화무제한');
-    if(state.life) parts.push('평생할인');
-    if(state.cat==='period') parts.push('기간할인');
+    if(state.view==='matrix'){ parts.push(state.mseg==='period' ? '기간할인' : '평생요금제'); }
+    else { if(state.life) parts.push('평생할인'); if(state.cat==='period') parts.push('기간할인'); }
     if(state.noPb) parts.push('페이백 제외');
     if(state.card>0) parts.push('카드 -'+won(state.card)+'원');
     if(!parts.length || state.view==='rank'){ row.hidden=true; return; }
@@ -1566,7 +1593,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   }
   function clearAllFilters(){
     state.carrier=-1; state.minData=null; state.maxData=null; state.qosCat=null; state.priceMax=null; state.usimFree=false; state.esim=false; state.pbOnly=false; state.tech=-1; state.data='ALL'; state.qos=-2;
-    state.voice=false; state.life=false; state.noPb=false; state.hasEvt=false; state.opt='ALL'; state.card=0; state.cat='ALL';
+    state.voice=false; state.life=false; state.noPb=false; state.hasEvt=false; state.opt='ALL'; state.subOpt=null; state.card=0; state.cat='ALL'; state.mseg='life';
     syncQuick(); refilter();
   }
   function syncQuick(){
@@ -1577,12 +1604,62 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
       nb[i].classList.toggle('on', on); nb[i].setAttribute('aria-pressed', on?'true':'false');
     }
     var qb=document.querySelectorAll('#quickChips .qchip');
-    var map={life:state.life, period:state.cat==='period', unlim:state.data==='qos', nopb:state.noPb};
+    var inmx=(state.view==='matrix');
+    var map={life:inmx ? state.mseg!=='period' : state.life, period:inmx ? state.mseg==='period' : state.cat==='period', unlim:state.data==='qos', nopb:state.noPb};
     for(i=0;i<qb.length;i++){
       var k=qb[i].getAttribute('data-qk'), on2=!!map[k];
       qb[i].classList.toggle('on', on2); qb[i].setAttribute('aria-pressed', on2?'true':'false');
     }
     updateFilterBadge();
+  }
+  // ---------- 구독·혜택 옵션 세부 브랜드(서브) 칩 ----------
+  var SUB_EXTRA = { store: ['다이소'], point: ['제휴카드'] };
+  var OPT_ID_BY_LABEL = {}; for(var oi0=0; oi0<OPTS.length; oi0++) OPT_ID_BY_LABEL[OPTS[oi0][1]] = oi0;
+  var SUB_CACHE = {};
+  function subBrandsFor(catKey){
+    if(SUB_CACHE[catKey]) return SUB_CACHE[catKey];
+    var cat=null; for(var c=0;c<OPT_CATS.length;c++){ if(OPT_CATS[c][0]===catKey){ cat=OPT_CATS[c]; break; } }
+    if(!cat){ SUB_CACHE[catKey]=[]; return SUB_CACHE[catKey]; }
+    var mask=cat[2], ids=[], seen={};
+    for(var i=0;i<OPTS.length;i++){
+      var m=OPTS[i][2];
+      if(catKey==='all' || (mask>0 && (m & mask))){ seen[i]=1; ids.push(i); }
+    }
+    var extra=SUB_EXTRA[catKey]||[];
+    for(var e=0;e<extra.length;e++){ var xid=OPT_ID_BY_LABEL[extra[e]]; if(xid!=null && !seen[xid]){ seen[xid]=1; ids.push(xid); } }
+    var counts={};
+    for(var k=0;k<R.length;k++){
+      var rid=R[k][24]; if(!rid || !rid.length) continue;
+      for(var a=0;a<rid.length;a++){ var t=rid[a]; if(seen[t]) counts[t]=(counts[t]||0)+1; }
+    }
+    var list=[];
+    for(var q=0;q<ids.length;q++){ var id=ids[q], n=counts[id]||0; if(n>0) list.push({id:id, name:OPTS[id][1], n:n}); }
+    list.sort(function(a,b){ return (b.n-a.n) || (a.id-b.id); });
+    SUB_CACHE[catKey]=list;
+    return list;
+  }
+  var subBarEl, subChipsEl, subHeadEl, subCatKey=null;
+  function renderSubBar(){
+    if(!subBarEl) return;
+    var catKey=state.opt;
+    var list=(state.view!=='rank' && catKey!=='ALL') ? subBrandsFor(catKey) : [];
+    if(list.length<2){ if(!subBarEl.hidden){ subChipsEl.innerHTML=''; subHeadEl.innerHTML=''; } subBarEl.hidden=true; subCatKey=null; return; }
+    if(subCatKey!==catKey){
+      var lbl=''; for(var c=0;c<OPT_CATS.length;c++) if(OPT_CATS[c][0]===catKey) lbl=OPT_CATS[c][1];
+      subHeadEl.innerHTML='<b>'+esc(lbl)+'</b> 세부 브랜드';
+      var h='<button type="button" class="subchip" data-sub="ALL">전체</button>';
+      for(var i=0;i<list.length;i++){
+        h+='<button type="button" class="subchip" data-sub="'+list[i].id+'">'+esc(list[i].name)+' <span class="n">'+won(list[i].n)+'</span></button>';
+      }
+      subChipsEl.innerHTML=h; subCatKey=catKey;
+    }
+    var bs=subChipsEl.querySelectorAll('.subchip');
+    for(var k=0;k<bs.length;k++){
+      var vv=bs[k].getAttribute('data-sub');
+      var on=(vv==='ALL') ? state.subOpt==null : state.subOpt===+vv;
+      bs[k].classList.toggle('on', on); bs[k].setAttribute('aria-pressed', on?'true':'false');
+    }
+    subBarEl.hidden=false;
   }
   function render(){
     var total=filtered.length;
@@ -1591,6 +1668,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     var v=state.view, isList=(v==='list'), isMatrix=(v==='matrix'), isGroup=(v==='group'), isRank=(v==='rank');
     updateCondChip();
     updateFilterBadge();
+    renderSubBar();
     var note=document.getElementById('cardNote');
     if(state.card>0 && !isRank){
       note.hidden=false;
@@ -1680,9 +1758,8 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     for(var i=0;i<R.length;i++){ if(matches(i) && !isDefectPlan(R[i])) pool.push(i); }
     state.qos=svQos; state.data=svData; state.voice=svVoice; state.minData=svMin; state.maxData=svMax; state.qosCat=svQosCat;
 
-    var segKey=state.life?'life':(state.cat==='period'?'period':'all');
+    var segKey=(state.mseg==='period')?'period':'life';
     var html='<div class="mseg" role="group" aria-label="요금 구분">'+
-      '<button type="button" class="msegbtn'+(segKey==='all'?' on':'')+'" data-mseg="all" aria-pressed="'+(segKey==='all'?'true':'false')+'">전체</button>'+
       '<button type="button" class="msegbtn'+(segKey==='life'?' on':'')+'" data-mseg="life" aria-pressed="'+(segKey==='life'?'true':'false')+'">평생요금제</button>'+
       '<button type="button" class="msegbtn'+(segKey==='period'?' on':'')+'" data-mseg="period" aria-pressed="'+(segKey==='period'?'true':'false')+'">기간할인</button>'+
     '</div>';
@@ -1716,7 +1793,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
       }
     }
     html+='</div></div>';
-    html+='<p class="cmpnote">현재 선택한 망·통신사·옵션·검색 조건 안에서, 데이터 용량 구간 × 소진 후 속도별 최저가입니다. 모든 행은 겹치지 않는 구간(3GB · 5GB · 10GB · 15GB · 71GB · 100GB · 120~179GB · 180GB · 200GB+)이며, 위 토글로 평생요금제와 기간할인을 나눠 볼 수 있습니다. 셀을 누르면 정확히 그 구간·속도 조건으로 목록이 필터링됩니다.</p>';
+    html+='<p class="cmpnote">현재 선택한 구분(평생요금제·기간할인)·망·통신사·옵션·검색 조건 안에서, 데이터 용량 구간 × 소진 후 속도별 최저가입니다. 모든 행은 겹치지 않는 구간(3GB · 5GB · 10GB · 15GB · 71GB · 100GB · 120~179GB · 180GB · 200GB+)이며, 위 구분 토글로 평생요금제(할인 기간 없음)와 기간할인(할인 기간 있음)만 나눠 볼 수 있습니다. 셀을 누르면 정확히 그 구간·속도 조건으로 목록이 필터링됩니다.</p>';
     matrixEl.innerHTML=html;
     var bestMin={};
     var mcs=matrixEl.querySelectorAll('.matrixgrid .mcell[data-t]');
@@ -1801,7 +1878,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     }
     document.getElementById('fOpt').innerHTML=oh;
   }
-  function currentDraft(){ var d={}; for(var k=0;k<DRAFT_KEYS.length;k++) d[DRAFT_KEYS[k]]=state[DRAFT_KEYS[k]]; return d; }
+  function currentDraft(){ var d={}; for(var k=0;k<DRAFT_KEYS.length;k++) d[DRAFT_KEYS[k]]=state[DRAFT_KEYS[k]]; if(state.view==='matrix') d.life=(state.mseg!=='period'); return d; }
   function draftState(){ var s={}; for(var k in state) s[k]=state[k]; for(var j=0;j<DRAFT_KEYS.length;j++){ s[DRAFT_KEYS[j]]=draft[DRAFT_KEYS[j]]; } return s; }
   function syncFilterSheet(){
     if(!draft) return;
@@ -1835,14 +1912,15 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   }
   function applyFilter(){
     for(var k=0;k<DRAFT_KEYS.length;k++) state[DRAFT_KEYS[k]]=draft[DRAFT_KEYS[k]];
-    if(state.life) state.cat='ALL';
+    if(state.view==='matrix'){ state.mseg=state.life ? 'life' : 'period'; state.life=false; state.cat='ALL'; }
+    else if(state.life) state.cat='ALL';
     closeFilter();
     updatePeriodLabels();
     syncQuick();
     refilter();
   }
   function resetFilter(){
-    draft={ tech:-1, data:'ALL', qos:-2, voice:false, life:false, noPb:false, hasEvt:false, opt:'ALL', card:0, months:12 };
+    draft={ tech:-1, data:'ALL', qos:-2, voice:false, life:(state.view==='matrix'), noPb:false, hasEvt:false, opt:'ALL', subOpt:null, card:0, months:12 };
     syncFilterSheet();
   }
 
@@ -1997,8 +2075,10 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   function setView(v){
     if(state.view===v) return;
     state.view=v;
+    if(v==='matrix') state.mseg='life';
     syncTabs();
-    render();
+    syncQuick();
+    refilter();
   }
 
   // ---------- v8 홈 / 전용 화면 전환 ----------
@@ -2020,7 +2100,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   }
   function baseState(){
     return { net:'ALL', carrier:-1, tech:-1, data:'ALL', qos:-2, cat:'ALL', voice:false, life:false, noPb:false,
-             hasEvt:false, opt:'ALL', card:0, q:'', minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false };
+             hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life' };
   }
   function countFor(patch){
     var st=baseState();
@@ -2031,7 +2111,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   }
   function resetForHome(){
     state.net='ALL'; state.carrier=-1; state.tech=-1; state.data='ALL'; state.qos=-2; state.cat='ALL';
-    state.voice=false; state.life=false; state.noPb=false; state.hasEvt=false; state.opt='ALL'; state.card=0;
+    state.voice=false; state.life=false; state.noPb=false; state.hasEvt=false; state.opt='ALL'; state.subOpt=null; state.card=0; state.mseg='life';
     state.minData=null; state.maxData=null; state.qosCat=null; state.priceMax=null; state.usimFree=false; state.esim=false; state.pbOnly=false;
     state.sort='price'; state.q=''; state.shown=50; state.view='list';
     var ss=document.getElementById('sortSelect'); if(ss) ss.value='price';
@@ -2135,7 +2215,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     var mseg=t.closest && t.closest('#matrixView .msegbtn');
     if(mseg){
       var msk=mseg.getAttribute('data-mseg');
-      state.life=(msk==='life'); state.cat=(msk==='period')?'period':'ALL';
+      state.mseg=(msk==='period')?'period':'life';
       syncQuick(); refilter(); return;
     }
     var vtab=t.closest && t.closest('#viewTabs .vtab');
@@ -2145,11 +2225,17 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     var qk=t.closest && t.closest('#quickChips .qchip');
     if(qk){
       var k=qk.getAttribute('data-qk');
-      if(k==='life'){ state.life=!state.life; if(state.life) state.cat='ALL'; }
-      else if(k==='period'){ state.cat=(state.cat==='period')?'ALL':'period'; if(state.cat==='period') state.life=false; }
+      if(k==='life'){ if(state.view==='matrix') state.mseg='life'; else { state.life=!state.life; if(state.life) state.cat='ALL'; } }
+      else if(k==='period'){ if(state.view==='matrix') state.mseg='period'; else { state.cat=(state.cat==='period')?'ALL':'period'; if(state.cat==='period') state.life=false; } }
       else if(k==='unlim') state.data=(state.data==='qos')?'ALL':'qos';
       else if(k==='nopb') state.noPb=!state.noPb;
       syncQuick(); refilter(); return;
+    }
+    var subc=t.closest && t.closest('#subChips .subchip');
+    if(subc){
+      var sv=subc.getAttribute('data-sub');
+      state.subOpt=(sv==='ALL')?null:+sv;
+      refilter(); return;
     }
     if(t.closest && t.closest('#filterOpen')){ openFilter(); return; }
     if(t.closest && t.closest('#filterClose')){ closeFilter(); return; }
@@ -2167,7 +2253,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     var fq=t.closest && t.closest('#fQos .ochip');
     if(fq && draft){ draft.qos=+fq.getAttribute('data-q'); syncFilterSheet(); return; }
     var fo=t.closest && t.closest('#fOpt .ochip');
-    if(fo && draft){ draft.opt=fo.getAttribute('data-opt'); syncFilterSheet(); return; }
+    if(fo && draft){ var nov=fo.getAttribute('data-opt'); if(nov!==draft.opt) draft.subOpt=null; draft.opt=nov; syncFilterSheet(); return; }
     var fc=t.closest && t.closest('#fCard button');
     if(fc && draft){ draft.card=+fc.getAttribute('data-card'); syncFilterSheet(); return; }
     var tg=t.closest && t.closest('#filterSheet .tgl');
@@ -2232,6 +2318,9 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   quickBar=document.getElementById('quickBar');
   resultHead=document.getElementById('resultHead');
   searchBarEl=document.getElementById('searchBar');
+  subBarEl=document.getElementById('subBar');
+  subChipsEl=document.getElementById('subChips');
+  subHeadEl=document.getElementById('subHead');
   document.getElementById('hdMeta').textContent = won(R.length)+'개 · '+CAR.length+'사';
 
   buildSheetChips();
