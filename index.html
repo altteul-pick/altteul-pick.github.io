@@ -544,6 +544,7 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .ap-gear-top{display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0}
 .ap-gear-name{min-width:0; display:block; font-size:12.5px; font-weight:800; letter-spacing:-.035em; line-height:1.25; color:#111C33;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ap-gear-name.ap-gear-name-long{font-size:11.5px; letter-spacing:-.05em}
 .ap-gear-cap{flex:0 0 auto; padding:1px 4px; border-radius:5px; background:#F1F5F9; color:#64748B;
   font-size:9.5px; font-weight:700; letter-spacing:-.01em; line-height:1.35; white-space:nowrap}
 .ap-gear-tag{display:block; font-size:10.5px; font-weight:500; letter-spacing:-.02em; line-height:1.3; color:#7C8AA3;
@@ -560,6 +561,145 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .ap-gear-note{margin-top:4px}
 .ap-gear-disclosure{margin:5px 4px 0; padding-top:6px; border-top:1px solid #E6ECF6;
   font-size:9.8px; font-weight:500; color:#9AA6BA; letter-spacing:-.01em; line-height:1.5}
+/* ── 📊 자급제폰 성능 비교 (카드 비교 토글 · 하단 비교 바 · 비교 모달) ── */
+.ap-gear-item{position:relative}
+.ap-cmp-tog{position:absolute; top:7px; right:7px; z-index:2; display:inline-flex; align-items:center; gap:2px;
+  height:24px; padding:0 8px; border:1px solid #D5DFEE; border-radius:999px; background:rgba(255,255,255,.94);
+  color:#5B6B84; font:inherit; font-size:10px; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 6px rgba(30,58,138,.10);
+  transition:background .12s ease-out, color .12s ease-out, border-color .12s ease-out}
+.ap-cmp-tog.on{background:#1E3A8A; border-color:#1E3A8A; color:#fff; box-shadow:0 3px 8px rgba(30,58,138,.28)}
+.ap-cmp-tog:active{transform:scale(.96)}
+.ap-cmp-bar{position:fixed; left:0; right:0; bottom:0; z-index:72;
+  background:rgba(15,37,68,.985); box-shadow:0 -10px 26px rgba(15,37,68,.24);
+  padding:8px 10px calc(9px + env(safe-area-inset-bottom)); backdrop-filter:blur(6px)}
+.ap-cmp-bar[hidden]{display:none!important}
+.ap-cmp-in{max-width:1040px; margin:0 auto; display:flex; align-items:center; gap:7px; min-width:0}
+.ap-cmp-cnt{flex:0 0 auto; font-size:11px; font-weight:700; color:#C3D4EA; white-space:nowrap}
+.ap-cmp-cnt b{font-size:15px; font-weight:800; color:#93C5FD; font-variant-numeric:tabular-nums}
+.ap-cmp-chips{flex:1 1 auto; min-width:0; display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0}
+.ap-cmp-chips::-webkit-scrollbar{display:none}
+.ap-cmp-chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; max-width:130px;
+  border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.1); color:#fff; border-radius:999px;
+  padding:5px 8px; font-size:11px; font-weight:700; font-family:inherit; line-height:1.2; cursor:pointer}
+.ap-cmp-chip .ap-cmp-nm{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ap-cmp-chip i{flex:0 0 auto; font-style:normal; font-size:12px; opacity:.75; line-height:1}
+.ap-cmp-act{flex:0 0 auto; display:flex; gap:5px}
+.ap-cmp-clear,.ap-cmp-go-btn{flex:0 0 auto; border-radius:10px; padding:8px 9px; font-size:11.5px; font-weight:800;
+  font-family:inherit; line-height:1.2; cursor:pointer; white-space:nowrap}
+.ap-cmp-clear{border:1px solid rgba(255,255,255,.22); background:transparent; color:#DBE7F5}
+.ap-cmp-go-btn{border:0; background:linear-gradient(145deg,#60A5FA,#2563EB); color:#fff; box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.ap-cmp-go-btn:disabled{opacity:.45; box-shadow:none; cursor:default}
+.ap-cmp-toast{position:fixed; left:50%; bottom:calc(72px + env(safe-area-inset-bottom)); z-index:75; transform:translateX(-50%);
+  max-width:calc(100vw - 32px); padding:9px 14px; border-radius:12px; background:rgba(15,23,42,.94); color:#fff;
+  font-size:12px; font-weight:700; letter-spacing:-.02em; line-height:1.35; text-align:center; box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.ap-cmp-toast[hidden]{display:none!important}
+body.ap-cmp-on{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.ap-cmp-modal{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:12px}
+.ap-cmp-modal[hidden]{display:none!important}
+.ap-cmp-bd{position:absolute; inset:0; background:rgba(9,20,36,.62)}
+.ap-cmp-pn{position:relative; z-index:1; display:flex; flex-direction:column; width:min(780px,100%); max-height:88vh;
+  overflow:hidden; background:#fff; border-radius:18px; box-shadow:0 24px 60px rgba(0,0,0,.32)}
+.ap-cmp-hd{flex:0 0 auto; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+  padding:14px 14px 8px 16px; border-bottom:1px solid #EEF2F7; background:#fff}
+.ap-cmp-k{display:inline-block; font-size:10.5px; font-weight:800; color:#1E3A8A; background:#EEF4FF;
+  border-radius:5px; padding:2px 7px; line-height:1.3}
+.ap-cmp-hd h3{margin:6px 0 0; font-size:17px; font-weight:800; letter-spacing:-.03em; line-height:1.25; color:#111C33}
+.ap-cmp-hd h3 em{font-style:normal; font-size:11px; font-weight:800; color:#1E3A8A; background:#EEF4FF;
+  border-radius:999px; padding:2px 7px; vertical-align:2px; margin-left:4px}
+.ap-cmp-x{flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:0; background:#EEF2F7; color:#334155;
+  font-size:14px; font-weight:800; cursor:pointer; display:grid; place-items:center; line-height:1}
+.ap-cmp-x:active{transform:scale(.95)}
+.ap-cmp-body{flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; padding:10px 10px 16px}
+.ap-cmp-lead{margin:0 2px 8px; font-size:11px; line-height:1.5; color:#7C8AA3; letter-spacing:-.015em}
+.ap-cmp-scroll{position:relative; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.ap-cmp-grid{display:grid; grid-template-columns:var(--lbl,54px) repeat(var(--cols,2),minmax(var(--min,0),1fr));
+  gap:0 4px; align-items:stretch}
+.ap-cmp-corner{min-width:0}
+.ap-cmp-corner-lab{display:flex; align-items:center; justify-content:center; padding:4px 1px 7px;
+  font-size:8.5px; font-weight:800; color:#9AA6BA; letter-spacing:-.02em; text-align:center}
+.ap-cmp-ph{border:1px solid #E6ECF6; border-bottom:0; border-radius:10px 10px 0 0; background:#ECF1F8;
+  aspect-ratio:1/1; display:grid; place-items:center; overflow:hidden; min-width:0}
+.ap-cmp-ph img{width:100%; height:100%; object-fit:cover; display:block}
+.ap-cmp-head{display:flex; flex-direction:column; gap:2px; align-items:flex-start; min-width:0;
+  padding:6px 4px 4px; border-left:1px solid #E6ECF6; border-right:1px solid #E6ECF6; background:#fff}
+.ap-cmp-nm{font-size:10.5px; font-weight:800; letter-spacing:-.025em; line-height:1.28; color:#111C33;
+  word-break:keep-all; overflow-wrap:anywhere}
+.ap-cmp-cap{display:inline-block; padding:1px 4px; border-radius:5px; background:#F1F5F9; color:#64748B;
+  font-size:8px; font-weight:700; line-height:1.35; white-space:nowrap}
+.ap-cmp-price{display:block; font-size:10px; font-weight:800; letter-spacing:-.03em; line-height:1.3; color:#1E3A8A}
+.ap-cmp-price small{display:block; font-size:8px; font-weight:600; color:#9AA6BA; letter-spacing:-.01em}
+.ap-cmp-sec{grid-column:1/-1; margin:10px 0 3px; padding:5px 8px; border:1px solid #DCE6F5; border-radius:8px;
+  background:#F1F5FA; font-size:10.5px; font-weight:800; color:#122C4F; letter-spacing:-.01em; line-height:1.3}
+.ap-cmp-lab{position:sticky; left:0; z-index:2; display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:1px; min-width:0; padding:6px 1px 7px; border-bottom:1px solid #EEF2F7; background:#fff}
+.ap-cmp-lab .ck{display:flex; flex-direction:column; gap:1px; font-size:9px; font-weight:800; color:#64748B;
+  line-height:1.25; letter-spacing:-.02em; word-break:keep-all}
+.ap-cmp-lab .ck em{font-style:normal; font-size:7.5px; font-weight:700; color:#1E3A8A; background:#EEF4FF;
+  border-radius:3px; padding:0 2px; margin-top:1px; white-space:nowrap; align-self:flex-start}
+.ap-cmp-v{display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0;
+  padding:6px 3px 7px 5px; border-left:1px solid #E6ECF6; border-right:1px solid #E6ECF6; border-bottom:1px solid #EDF1F6; background:#fff}
+.ap-cmp-v b{font-size:10px; font-weight:800; color:#122C4F; line-height:1.32; letter-spacing:-.02em;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.ap-cmp-v span{font-size:8px; font-weight:600; color:#7C8AA3; line-height:1.32; overflow-wrap:anywhere; word-break:keep-all}
+.ap-cmp-gocell{display:flex; align-items:stretch; min-width:0; padding:6px 0 0; border:0; background:transparent}
+.ap-cmp-go{flex:1; display:flex; align-items:center; justify-content:center; min-width:0; min-height:32px; padding:6px 2px;
+  border-radius:9px; background:#1E3A8A; color:#fff; font-size:9.5px; font-weight:800; letter-spacing:-.02em;
+  text-align:center; text-decoration:none; line-height:1.25; white-space:nowrap}
+.ap-cmp-go.is-copied{background:#059669}
+.ap-cmp-note{margin:10px 2px 0; padding-top:8px; border-top:1px solid #EEF2F7; font-size:9.5px; font-weight:500;
+  color:#9AA6BA; letter-spacing:-.01em; line-height:1.55}
+@media (min-width:600px){
+  .ap-cmp-pn{max-height:86vh}
+  .ap-cmp-hd{padding:16px 18px 10px 20px}
+  .ap-cmp-hd h3{font-size:19px}
+  .ap-cmp-body{padding:12px 18px 20px}
+  .ap-cmp-lead{font-size:12.5px}
+  .ap-cmp-grid{grid-template-columns:var(--lbl,74px) repeat(var(--cols,2),minmax(var(--min,0),1fr)); gap:0 8px}
+  .ap-cmp-corner-lab{font-size:10px}
+  .ap-cmp-ph{border-radius:12px 12px 0 0}
+  .ap-cmp-head{padding:8px 7px 6px}
+  .ap-cmp-nm{font-size:12.5px}
+  .ap-cmp-cap{font-size:9px}
+  .ap-cmp-price{font-size:12px}
+  .ap-cmp-price small{font-size:9px}
+  .ap-cmp-sec{margin:13px 0 4px; padding:7px 10px; font-size:12px}
+  .ap-cmp-lab{padding:8px 2px 9px}
+  .ap-cmp-lab .ck{font-size:10.5px}
+  .ap-cmp-lab .ck em{font-size:8.5px}
+  .ap-cmp-v{padding:8px 8px 9px}
+  .ap-cmp-v b{font-size:12.5px}
+  .ap-cmp-v span{font-size:10px}
+  .ap-cmp-go{font-size:11px; min-height:36px}
+  .ap-cmp-note{font-size:10.5px}
+}
+@media (prefers-color-scheme: dark){
+  .ap-cmp-tog{background:rgba(19,28,46,.92); border-color:var(--line); color:var(--quiet)}
+  .ap-cmp-tog.on{background:#2563EB; border-color:#2563EB; color:#fff}
+  .ap-cmp-pn{background:var(--card)}
+  .ap-cmp-hd{border-bottom-color:var(--line); background:var(--card)}
+  .ap-cmp-k{background:rgba(59,130,246,.16); color:#93B8FF}
+  .ap-cmp-hd h3{color:var(--text)}
+  .ap-cmp-hd h3 em{background:rgba(59,130,246,.16); color:#93B8FF}
+  .ap-cmp-x{background:rgba(255,255,255,.08); color:var(--text)}
+  .ap-cmp-lead{color:var(--quiet)}
+  .ap-cmp-ph{background:rgba(255,255,255,.06); border-color:var(--line)}
+  .ap-cmp-head{background:var(--card); border-color:var(--line)}
+  .ap-cmp-nm{color:var(--text)}
+  .ap-cmp-cap{background:rgba(255,255,255,.10); color:var(--quiet)}
+  .ap-cmp-price{color:#93B8FF}
+  .ap-cmp-price small{color:var(--faint)}
+  .ap-cmp-sec{background:rgba(255,255,255,.06); border-color:var(--line); color:var(--text)}
+  .ap-cmp-lab{background:var(--card); border-bottom-color:var(--line)}
+  .ap-cmp-lab .ck{color:var(--quiet)}
+  .ap-cmp-lab .ck em{background:rgba(59,130,246,.16); color:#93B8FF}
+  .ap-cmp-v{background:var(--card); border-color:var(--line); border-bottom-color:var(--line)}
+  .ap-cmp-v b{color:var(--text)}
+  .ap-cmp-v span{color:var(--quiet)}
+  .ap-cmp-go{background:#2563EB}
+  .ap-cmp-go.is-copied{background:#059669}
+  .ap-cmp-note{border-top-color:var(--line); color:var(--faint)}
+}
 @media (prefers-color-scheme: dark){
   .ap-gear-hd h2{color:var(--text)}
   .ap-gear-hd span{color:var(--quiet)}
@@ -1120,6 +1260,31 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
       <p class="ap-gear-hint ap-gear-note">표시가는 2026-12-22 공개 비교 기준 참고가이며, 옵션·할인에 따라 실제 결제 금액과 다를 수 있어요.</p>
       <p class="ap-gear-disclosure">이 섹션의 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </section>
+
+    <div class="ap-cmp-bar" id="apCmpBar" hidden>
+      <div class="ap-cmp-in">
+        <span class="ap-cmp-cnt"><b id="apCmpCount">0</b>/4 선택</span>
+        <div class="ap-cmp-chips" id="apCmpChips"></div>
+        <div class="ap-cmp-act">
+          <button class="ap-cmp-clear" id="apCmpClear" type="button">초기화</button>
+          <button class="ap-cmp-go-btn" id="apCmpOpen" type="button" disabled>비교하기</button>
+        </div>
+      </div>
+    </div>
+    <div class="ap-cmp-toast" id="apCmpToast" role="status" aria-live="polite" hidden></div>
+    <div class="ap-cmp-modal" id="apCmpModal" hidden>
+      <div class="ap-cmp-bd" data-ap-cmp-close></div>
+      <div class="ap-cmp-pn" role="dialog" aria-modal="true" aria-labelledby="apCmpTitle">
+        <div class="ap-cmp-hd">
+          <div>
+            <span class="ap-cmp-k">나란히 비교</span>
+            <h3 id="apCmpTitle">자급제폰 성능 비교 <em id="apCmpTitleN"></em></h3>
+          </div>
+          <button class="ap-cmp-x" type="button" aria-label="비교 닫기" data-ap-cmp-close>✕</button>
+        </div>
+        <div class="ap-cmp-body" id="apCmpBody"></div>
+      </div>
+    </div>
 
     <details class="hv-more" id="homeMore">
       <summary>알뜰픽 소개 · 검색어별 최저가 페이지 · FAQ</summary>
@@ -2601,21 +2766,74 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
 })();
 </script>
 <script>
-/* 📱 인기 자급제폰 시세 — 기종 필터 + 카드 렌더링. 누르면 기종 검색어를 클립보드에 복사하고 쿠팡 파트너스 간편 링크를 새 창으로 연다 */
+/* 📱 인기 자급제폰 시세 — 기종 필터 + 카드 렌더링 + 성능 비교(최대 4종).
+   카드를 누르면 기종 검색어를 클립보드에 복사하고 쿠팡 파트너스 간편 링크를 새 창으로 연다.
+   제원은 2026-12-22 기준 제조사 공식 발표·공개 자료에서 확인한 값만 적었다. */
 (function(){
-  /* url: 쿠팡 파트너스 링크. 기본값은 공용 간편 링크이고, 개별 단축링크가 오면 해당 기종 줄의 url만 바꾸면 된다. */
+  /* url: 쿠팡 파트너스 링크. 기본값은 공용 간편 링크이고, 개별 단축링크가 오면 해당 기종 줄의 url만 바꾸면 된다.
+     spec: [값, 보조설명] 또는 문자열. 확인할 수 없는 항목은 '—'로 표시한다. */
   var AP_GEAR_PHONES = [
-    { id:'galaxy-a16',       name:'갤럭시 A16',        cap:'128GB', tag:'가성비 · 효도폰', price:'약 16만~23만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a16.webp',       alt:'삼성 갤럭시 A16 자급제 제품 사진',        q:'삼성 갤럭시 A16 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-a17',       name:'갤럭시 A17',        cap:'128GB', tag:'가성비 · 세컨폰', price:'약 23만~26만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a17.webp',       alt:'삼성 갤럭시 A17 자급제 제품 사진',        q:'삼성 갤럭시 A17 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-a36',       name:'갤럭시 A36',        cap:'128GB', tag:'실속형 · 5G',     price:'약 40만~53만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a36.webp',       alt:'삼성 갤럭시 A36 자급제 제품 사진',        q:'삼성 갤럭시 A36 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-s25',       name:'갤럭시 S25',        cap:'256GB', tag:'전작 플래그십',   price:'약 60만~117만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s25.webp',       alt:'삼성 갤럭시 S25 자급제 제품 사진',        q:'삼성 갤럭시 S25 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-s26-fe',    name:'갤럭시 S26 FE',     cap:'256GB', tag:'준플래그십',       price:'약 89만~91만 원',   cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-fe.webp',    alt:'삼성 갤럭시 S26 FE 자급제 제품 사진',     q:'삼성 갤럭시 S26 FE 자급제 256GB',     url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-s26',       name:'갤럭시 S26',        cap:'256GB', tag:'최신 플래그십',   price:'약 93만~123만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26.webp',       alt:'삼성 갤럭시 S26 자급제 제품 사진',        q:'삼성 갤럭시 S26 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'galaxy-s26-ultra', name:'갤럭시 S26 울트라', cap:'256GB', tag:'S펜 · 고화소',    price:'약 161만~177만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-ultra.webp', alt:'삼성 갤럭시 S26 울트라 자급제 제품 사진', q:'삼성 갤럭시 S26 울트라 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'iphone-16e',       name:'아이폰 16e',        cap:'128GB', tag:'입문 아이폰',     price:'약 87만 원대',      cats:['iphone'],          img:'assets/gear/phones/iphone-16e.webp',       alt:'Apple 아이폰 16e 자급제 제품 사진',       q:'Apple 아이폰 16e 자급제 128GB',       url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'iphone-17',        name:'아이폰 17',         cap:'256GB', tag:'최신 아이폰',     price:'약 135만~141만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17.webp',        alt:'Apple 아이폰 17 자급제 제품 사진',        q:'Apple 아이폰 17 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
-    { id:'iphone-17-pro',    name:'아이폰 17 Pro',     cap:'256GB', tag:'프로 모델',       price:'약 154만~169만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17-pro.webp',    alt:'Apple 아이폰 17 Pro 자급제 제품 사진',    q:'Apple 아이폰 17 Pro 자급제',           url:'https://link.coupang.com/a/jlgCzcwn3Q' }
+    { id:'galaxy-a16',       name:'갤럭시 A16',        cap:'128GB', tag:'가성비 · 효도폰', price:'약 16만~23만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a16.webp',       alt:'삼성 갤럭시 A16 자급제 제품 사진',        q:'삼성 갤럭시 A16 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.7" Super AMOLED · 90Hz','FHD+ 2340×1080'], chip:['Helio G99','6nm 옥타코어'], ram:'6GB', storage:['128GB','microSD 최대 1.5TB'], camera:['50MP + 5MP 초광각 + 2MP 접사','전면 13MP'], battery:['5,000mAh','동영상 최대 18시간'], weight:'200g', water:'IP54', feature:['25W 유선','LTE · 삼성월렛 · 최대 6회 OS 업데이트'] } },
+    { id:'galaxy-a17',       name:'갤럭시 A17',        cap:'128GB', tag:'가성비 · 세컨폰', price:'약 23만~26만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a17.webp',       alt:'삼성 갤럭시 A17 자급제 제품 사진',        q:'삼성 갤럭시 A17 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.7" Super AMOLED · 90Hz','FHD+ 2340×1080'], chip:['Helio G99','6nm 옥타코어'], ram:'6GB', storage:['128GB','microSD 최대 2TB'], camera:['50MP(OIS) + 5MP 초광각 + 2MP 접사','전면 13MP'], battery:['5,000mAh','동영상 최대 18시간'], weight:'190g', water:'IP54', feature:['25W 유선','LTE · OIS · 최대 6회 OS 업데이트'] } },
+    { id:'galaxy-a36',       name:'갤럭시 A36',        cap:'128GB', tag:'실속형 · 5G',     price:'약 40만~53만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a36.webp',       alt:'삼성 갤럭시 A36 자급제 제품 사진',        q:'삼성 갤럭시 A36 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.7" Super AMOLED · 120Hz','FHD+ · 1200니트'], chip:['Snapdragon 6 Gen 3','4nm 옥타코어'], ram:'6GB', storage:'128GB', camera:['50MP(OIS) + 8MP 초광각 + 5MP 접사','전면 12MP'], battery:['5,000mAh','동영상 최대 29시간'], weight:'195g', water:'IP67', feature:['45W 유선','5G · 최대 6회 OS 업데이트'] } },
+    { id:'galaxy-s25',       name:'갤럭시 S25',        cap:'256GB', tag:'전작 플래그십',   price:'약 60만~117만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s25.webp',       alt:'삼성 갤럭시 S25 자급제 제품 사진',        q:'삼성 갤럭시 S25 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.2" Dynamic AMOLED 2X · 120Hz','1~120Hz · 2600니트'], chip:['Snapdragon 8 Elite for Galaxy','3nm 옥타코어'], ram:'12GB', storage:'256GB', camera:['50MP + 12MP 초광각 + 10MP 3배 망원','전면 12MP'], battery:['4,000mAh','25W 유선 · 15W 무선'], weight:'162g', water:'IP68', feature:['Galaxy AI · 7년 업데이트','무선 충전 · 역방향 무선'] } },
+    { id:'galaxy-s26-fe',    name:'갤럭시 S26 FE',     cap:'256GB', tag:'준플래그십',       price:'약 89만~91만 원',   cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-fe.webp',    alt:'삼성 갤럭시 S26 FE 자급제 제품 사진',     q:'삼성 갤럭시 S26 FE 자급제 256GB',     url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.7" Dynamic AMOLED 2X · 120Hz','FHD+ · 1900니트'], chip:['Exynos 2500','3nm 옥타코어'], ram:'8GB', storage:'256GB', camera:['50MP + 12MP 초광각 + 8MP 3배 망원','전면 12MP'], battery:['4,900mAh','동영상 최대 29시간'], weight:'193g', water:'IP68', feature:['45W 유선 (30분 69%)','Galaxy AI · 7년 업데이트'] } },
+    { id:'galaxy-s26',       name:'갤럭시 S26',        cap:'256GB', tag:'최신 플래그십',   price:'약 93만~123만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26.webp',       alt:'삼성 갤럭시 S26 자급제 제품 사진',        q:'삼성 갤럭시 S26 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.3" Dynamic AMOLED 2X · 120Hz','FHD+ · 2600니트'], chip:['Exynos 2600 (국내)','2nm 옥타코어'], ram:'12GB', storage:'256GB', camera:['50MP + 12MP 초광각 + 10MP 3배 망원','전면 12MP'], battery:['4,300mAh','25W 유선 · 15W 무선'], weight:'167g', water:'IP68', feature:['Galaxy AI · 7년 업데이트','Wi-Fi 7'] } },
+    { id:'galaxy-s26-plus',  name:'갤럭시 S26+',       cap:'256GB', tag:'대화면 S시리즈',  price:'약 141만~146만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-plus.webp',  alt:'삼성 갤럭시 S26+ 자급제 제품 사진',       q:'삼성 갤럭시 S26 플러스 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.7" Dynamic AMOLED 2X · 120Hz','QHD+ 3120×1440'], chip:['Exynos 2600 (국내)','2nm 옥타코어'], ram:'12GB', storage:'256GB', camera:['50MP + 12MP 초광각 + 10MP 3배 망원','전면 12MP'], battery:['4,900mAh','45W 유선 · 20W 무선'], weight:'190g', water:'IP68', feature:['Galaxy AI · 7년 업데이트','UWB · Wi-Fi 7'] } },
+    { id:'galaxy-s26-ultra', name:'갤럭시 S26 울트라', cap:'256GB', tag:'S펜 · 고화소',    price:'약 161만~177만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-ultra.webp', alt:'삼성 갤럭시 S26 울트라 자급제 제품 사진', q:'삼성 갤럭시 S26 울트라 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.9" Dynamic AMOLED 2X · 120Hz','QHD+ 3120×1440'], chip:['Snapdragon 8 Elite Gen 5 for Galaxy','3nm 옥타코어'], ram:'12GB', storage:'256GB', camera:['200MP + 50MP 초광각 + 10MP 3배 + 50MP 5배','전면 12MP'], battery:['5,000mAh','60W 유선 · 25W 무선'], weight:'214g', water:'IP68', feature:['S펜 내장 · Galaxy AI','베이퍼 챔버 · 7년 업데이트'] } },
+    { id:'galaxy-z-flip8',   name:'갤럭시 Z 플립8',    cap:'512GB', tag:'최신 폴더블',     price:'약 145만~158만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-z-flip8.webp',   alt:'삼성 갤럭시 Z 플립8 자급제 제품 사진',    q:'삼성 갤럭시 Z 플립8 자급제 512GB',    url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.9" 메인 120Hz + 4.1" 커버 120Hz','FHD+ 2520×1080'], chip:['Exynos 2600','2nm 옥타코어'], ram:'12GB', storage:'512GB', camera:['50MP + 12MP 초광각','전면 10MP'], battery:['4,300mAh','25W 유선 · 15W 무선'], weight:'180g', water:'IP48', feature:['폴더블 (플립) · 4.1" 커버 화면','펼치면 6.1mm · 접으면 13.1mm'] } },
+    { id:'galaxy-z-fold8',   name:'갤럭시 Z 폴드8',    cap:'256GB', tag:'접는 대화면',     price:'약 214만~246만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-z-fold8.webp',   alt:'삼성 갤럭시 Z 폴드8 자급제 제품 사진',    q:'삼성 갤럭시 Z 폴드8 자급제',           url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['7.6" 메인 120Hz + 5.5" 커버 120Hz','메인 2448×1848'], chip:['Snapdragon 8 Elite Gen 5 for Galaxy','3nm 옥타코어'], ram:'12GB', storage:'256GB', camera:['50MP 광각 + 50MP 초광각 (듀얼)','전면 10MP(커버·내부)'], battery:['4,800mAh','45W 유선 · 20W 무선'], weight:'201g', water:'IP48', feature:['폴더블 (북타입) · 4:3 메인 화면','펼치면 4.5mm · 접으면 9.7mm'] } },
+    { id:'galaxy-z-fold8-ultra', name:'갤럭시 Z 폴드8 울트라', cap:'512GB', tag:'최상위 폴더블', price:'약 242만~275만 원', cats:['galaxy'],   img:'assets/gear/phones/galaxy-z-fold8-ultra.webp', alt:'삼성 갤럭시 Z 폴드8 울트라 자급제 제품 사진', q:'삼성 갤럭시 Z 폴드8 울트라 자급제', url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['8.0" 메인 120Hz + 6.5" 커버 120Hz','메인 2504×2256'], chip:['Snapdragon 8 Elite Gen 5 for Galaxy','3nm 옥타코어'], ram:'12GB', storage:'512GB', camera:['200MP + 50MP 초광각 + 10MP 3배 망원','전면 10MP(커버·내부)'], battery:['5,000mAh','45W 유선 · 20W 무선'], weight:'215g', water:'IP48', feature:['폴더블 (북타입) · 8.0" 메인 화면','펼치면 4.1mm · UWB'] } },
+    { id:'iphone-16e',       name:'아이폰 16e',        cap:'128GB', tag:'입문 아이폰',     price:'약 87만 원대',      cats:['iphone'],          img:'assets/gear/phones/iphone-16e.webp',       alt:'Apple 아이폰 16e 자급제 제품 사진',       q:'Apple 아이폰 16e 자급제 128GB',       url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.1" Super Retina XDR OLED · 60Hz','2532×1170'], chip:['Apple A18','6코어 CPU · 4코어 GPU'], ram:'8GB', storage:'128GB', camera:['48MP Fusion 단일 (2배 크롭)','전면 12MP'], battery:['4,005mAh','동영상 최대 26시간'], weight:'167g', water:'IP68', feature:['20W 유선 · Qi 7.5W','MagSafe 미지원 · Face ID'] } },
+    { id:'iphone-17e',       name:'아이폰 17e',        cap:'256GB', tag:'가성비 최신',     price:'약 110만 원대',     cats:['iphone'],          img:'assets/gear/phones/iphone-17e.webp',       alt:'Apple 아이폰 17e 자급제 제품 사진',       q:'Apple 아이폰 17e 자급제 256GB',       url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.1" Super Retina XDR OLED · 60Hz','2532×1170'], chip:['Apple A19','6코어 CPU · 4코어 GPU'], ram:'8GB', storage:'256GB', camera:['48MP Fusion 단일 (2배 크롭)','전면 12MP'], battery:['4,005mAh','동영상 최대 26시간'], weight:'170g', water:'IP68', feature:['20W 유선 · MagSafe 15W','Ceramic Shield 2 · Face ID'] } },
+    { id:'iphone-16',        name:'아이폰 16',         cap:'128GB', tag:'인기 전작',       price:'약 129만 원대',     cats:['iphone'],          img:'assets/gear/phones/iphone-16.webp',        alt:'Apple 아이폰 16 자급제 제품 사진',        q:'Apple 아이폰 16 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.1" Super Retina XDR OLED · 60Hz','2556×1179'], chip:['Apple A18','6코어 CPU · 5코어 GPU'], ram:'8GB', storage:'128GB', camera:['48MP 메인 + 12MP 초광각','전면 12MP'], battery:['3,561mAh','동영상 최대 22시간'], weight:'170g', water:'IP68', feature:['20W 유선 · MagSafe 25W','카메라 컨트롤 · 동작 버튼'] } },
+    { id:'iphone-air',       name:'아이폰 에어',       cap:'256GB', tag:'초슬림 · AIR',    price:'약 125만 원대',     cats:['iphone'],          img:'assets/gear/phones/iphone-air.webp',       alt:'Apple 아이폰 에어 자급제 제품 사진',      q:'Apple 아이폰 에어 자급제 256GB',      url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.5" Super Retina XDR OLED · 120Hz','ProMotion · 2736×1260'], chip:['Apple A19 Pro','6코어 CPU · 5코어 GPU'], ram:'12GB', storage:'256GB', camera:['48MP Fusion 단일 (2배 크롭)','전면 18MP Center Stage'], battery:['3,149mAh','동영상 최대 27시간'], weight:'165g', water:'IP68', feature:['20W 유선 · MagSafe 20W','두께 5.6mm 티타늄 · eSIM 전용'] } },
+    { id:'iphone-17',        name:'아이폰 17',         cap:'256GB', tag:'최신 아이폰',     price:'약 135만~141만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17.webp',        alt:'Apple 아이폰 17 자급제 제품 사진',        q:'Apple 아이폰 17 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.3" Super Retina XDR OLED · 120Hz','ProMotion · 2622×1206'], chip:['Apple A19','6코어 CPU · 5코어 GPU'], ram:'8GB', storage:'256GB', camera:['48MP 메인 + 48MP 초광각','전면 18MP Center Stage'], battery:['3,692mAh','동영상 최대 30시간'], weight:'177g', water:'IP68', feature:['40W 유선 (20분 50%) · MagSafe 25W','Ceramic Shield 2'] } },
+    { id:'iphone-17-pro',    name:'아이폰 17 Pro',     cap:'256GB', tag:'프로 모델',       price:'약 154만~169만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17-pro.webp',    alt:'Apple 아이폰 17 Pro 자급제 제품 사진',    q:'Apple 아이폰 17 Pro 자급제',           url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.3" Super Retina XDR OLED · 120Hz','ProMotion · 2622×1206'], chip:['Apple A19 Pro','6코어 CPU · 6코어 GPU'], ram:'12GB', storage:'256GB', camera:['48MP 메인 + 48MP 초광각 + 48MP 4배 망원','최대 8배 광학 퀄리티 줌'], battery:['4,252mAh','동영상 최대 33시간'], weight:'206g', water:'IP68', feature:['40W 유선 (20분 50%) · MagSafe 25W','베이퍼 챔버 · LiDAR'] } },
+    { id:'iphone-17-pro-max', name:'아이폰 17 Pro Max', cap:'256GB', tag:'대화면 프로',    price:'약 189만 원대',     cats:['iphone'],          img:'assets/gear/phones/iphone-17-pro-max.webp', alt:'Apple 아이폰 17 Pro Max 자급제 제품 사진', q:'Apple 아이폰 17 Pro Max 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.9" Super Retina XDR OLED · 120Hz','ProMotion · 2868×1320'], chip:['Apple A19 Pro','6코어 CPU · 6코어 GPU'], ram:'12GB', storage:'256GB', camera:['48MP 메인 + 48MP 초광각 + 48MP 4배 망원','최대 8배 광학 퀄리티 줌'], battery:['5,088mAh','동영상 최대 39시간'], weight:'233g', water:'IP68', feature:['40W 유선 (20분 50%) · MagSafe 25W','베이퍼 챔버 · LiDAR'] } },
+    { id:'iphone-18-pro',    name:'아이폰 18 Pro',     cap:'256GB', tag:'최신 18 프로',   price:'약 189만 원대',     cats:['iphone'],          img:'assets/gear/phones/iphone-18-pro.webp',    alt:'Apple 아이폰 18 Pro 자급제 제품 사진',    q:'Apple 아이폰 18 Pro 자급제 256GB',    url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.3" Super Retina XDR OLED · 120Hz','ProMotion · 2622×1206'], chip:['Apple A20 Pro','6코어 CPU · 7코어 GPU'], ram:'12GB', storage:'256GB', camera:['48MP 가변 조리개 메인 + 48MP 초광각 + 48MP 4배 망원','최대 8배 광학 퀄리티 줌'], battery:['4,288mAh (eSIM 기준)','동영상 최대 36시간'], weight:'211g', water:'IP68', feature:['60W 유선 (15분 50%) · MagSafe 25W','eSIM 전용 · 18MP 전면'] } },
+    { id:'iphone-18-pro-max', name:'아이폰 18 Pro Max', cap:'256GB', tag:'최상위 플래그십', price:'약 208만 원대',    cats:['iphone'],          img:'assets/gear/phones/iphone-18-pro-max.webp', alt:'Apple 아이폰 18 Pro Max 자급제 제품 사진', q:'Apple 아이폰 18 Pro Max 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q',
+      spec:{ display:['6.9" Super Retina XDR OLED · 120Hz','ProMotion · 2868×1320'], chip:['Apple A20 Pro','6코어 CPU · 7코어 GPU'], ram:'12GB', storage:'256GB', camera:['48MP 가변 조리개 메인 + 48MP 초광각 + 48MP 4배 망원','최대 8배 광학 퀄리티 줌'], battery:['5,567mAh (eSIM 기준)','동영상 최대 45시간'], weight:'249g', water:'IP68', feature:['60W 유선 (15분 50%) · MagSafe 25W','eSIM 전용 · 18MP 전면'] } }
   ];
+  var AP_CMP_ROWS = [
+    { id:'display', label:'화면',      hint:'크기·주사율' },
+    { id:'chip',    label:'칩셋',      hint:'AP' },
+    { id:'ram',     label:'RAM' },
+    { id:'storage', label:'저장용량' },
+    { id:'camera',  label:'메인 카메라' },
+    { id:'battery', label:'배터리' },
+    { id:'weight',  label:'무게' },
+    { id:'water',   label:'방수·방진' },
+    { id:'feature', label:'충전·특징' }
+  ];
+  var AP_CMP_MAX = 4;
+  var cmp = [];
+  var cmpToastTimer = null;
+
+  function apEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
   function apLegacyCopy(t){
     try {
       var ta = document.createElement('textarea');
@@ -2633,14 +2851,33 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     }
     return Promise.resolve(apLegacyCopy(t));
   }
+  function apPhoneById(id){
+    for (var i=0; i<AP_GEAR_PHONES.length; i++) if (AP_GEAR_PHONES[i].id === id) return AP_GEAR_PHONES[i];
+    return null;
+  }
+  function apSpecOf(p, key){
+    var v = p.spec && p.spec[key];
+    if (v == null) return ['—',''];
+    return Array.isArray(v) ? [v[0] || '—', v[1] || ''] : [v, ''];
+  }
+  function apCmpToast(msg){
+    var el = document.getElementById('apCmpToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    if (cmpToastTimer) clearTimeout(cmpToastTimer);
+    cmpToastTimer = setTimeout(function(){ el.hidden = true; }, 2600);
+  }
+
   var grid = document.getElementById('apGearGrid');
   if (!grid) return;
   grid.innerHTML = AP_GEAR_PHONES.map(function(p){
-    return '<li class="ap-gear-item" data-ap-gear-cat="' + p.cats.join(' ') + '">' +
+    return '<li class="ap-gear-item" data-ap-gear-cat="' + p.cats.join(' ') + '" data-ap-gear-id="' + p.id + '">' +
+      '<button type="button" class="ap-cmp-tog" data-ap-cmp-tog="' + p.id + '" aria-pressed="false" aria-label="' + apEsc(p.name) + ' 비교 담기">비교</button>' +
       '<a class="ap-gear-card" href="' + p.url + '" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="' + p.q + '" data-ap-gear-id="' + p.id + '">' +
         '<span class="ap-gear-thumb"><img src="' + p.img + '" alt="' + p.alt + '" width="480" height="480" loading="lazy" decoding="async"></span>' +
         '<span class="ap-gear-body">' +
-          '<span class="ap-gear-top"><b class="ap-gear-name">' + p.name + '</b><span class="ap-gear-cap">' + p.cap + '</span></span>' +
+          '<span class="ap-gear-top"><b class="ap-gear-name' + (p.name.length > 12 ? ' ap-gear-name-long' : '') + '">' + p.name + '</b><span class="ap-gear-cap">' + p.cap + '</span></span>' +
           '<span class="ap-gear-tag">' + p.tag + '</span>' +
           '<span class="ap-gear-price"><span class="ap-gear-date">12/22 참고가</span><b>' + p.price + '</b></span>' +
           '<span class="ap-gear-go" data-ap-gear-go>쿠팡에서 보기 →</span>' +
@@ -2686,6 +2923,138 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
       }
     });
   });
+
+  /* ── 비교 선택 · 하단 비교 바 ───────────────────────────── */
+  function syncCmpUI(){
+    var togs = grid.querySelectorAll('.ap-cmp-tog');
+    for (var i=0; i<togs.length; i++) {
+      var id = togs[i].getAttribute('data-ap-cmp-tog');
+      var on = cmp.indexOf(id) !== -1;
+      var ph = apPhoneById(id);
+      togs[i].classList.toggle('on', on);
+      togs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      togs[i].textContent = on ? '✓ 비교' : '비교';
+      togs[i].setAttribute('aria-label', (ph ? ph.name : '') + (on ? ' 비교에서 빼기' : ' 비교 담기'));
+    }
+    var bar = document.getElementById('apCmpBar');
+    if (!bar) return;
+    var show = cmp.length > 0;
+    bar.hidden = !show;
+    document.body.classList.toggle('ap-cmp-on', show);
+    var cnt = document.getElementById('apCmpCount');
+    if (cnt) cnt.textContent = String(cmp.length);
+    var chipBox = document.getElementById('apCmpChips');
+    if (chipBox) chipBox.innerHTML = cmp.map(function(id){
+      var p = apPhoneById(id);
+      if (!p) return '';
+      return '<button class="ap-cmp-chip" type="button" data-ap-cmp-rm="' + p.id + '" aria-label="' + apEsc(p.name) + ' 비교에서 빼기">' +
+        '<span class="ap-cmp-nm">' + apEsc(p.name) + '</span> <i aria-hidden="true">×</i></button>';
+    }).join('');
+    var openBtn = document.getElementById('apCmpOpen');
+    if (openBtn) openBtn.disabled = cmp.length < 2;
+  }
+  function toggleCmp(id){
+    if (!apPhoneById(id)) return;
+    var i = cmp.indexOf(id);
+    if (i !== -1) { cmp.splice(i, 1); syncCmpUI(); return; }
+    if (cmp.length >= AP_CMP_MAX) { apCmpToast('최대 ' + AP_CMP_MAX + '종까지 비교할 수 있어요.'); return; }
+    cmp.push(id);
+    syncCmpUI();
+  }
+  function clearCmp(){
+    cmp = [];
+    syncCmpUI();
+  }
+
+  /* ── 비교 모달 ──────────────────────────────────────────── */
+  function openCmpModal(){
+    if (cmp.length < 2) { apCmpToast('2종 이상 선택하면 나란히 비교할 수 있어요.'); return; }
+    var phones = cmp.map(apPhoneById).filter(Boolean);
+    if (phones.length < 2) return;
+    var n = phones.length;
+    var colMin = n >= 4 ? 92 : (n === 3 ? 88 : 0);
+    var h = [];
+    h.push('<p class="ap-cmp-lead">선택한 ' + n + '종의 주요 제원을 나란히 비교해 보세요. 기종이 많으면 표를 옆으로 넘겨 볼 수 있어요.</p>');
+    h.push('<div class="ap-cmp-scroll"><div class="ap-cmp-grid" style="--cols:' + n + ';--min:' + colMin + 'px">');
+    h.push('<div class="ap-cmp-corner" aria-hidden="true"></div>');
+    phones.forEach(function(p){
+      h.push('<div class="ap-cmp-ph"><img src="' + apEsc(p.img) + '" alt="' + apEsc(p.alt) + '" width="480" height="480" loading="lazy" decoding="async"></div>');
+    });
+    h.push('<div class="ap-cmp-corner ap-cmp-corner-lab" aria-hidden="true">기종</div>');
+    phones.forEach(function(p){
+      h.push('<div class="ap-cmp-head"><b class="ap-cmp-nm">' + apEsc(p.name) + '</b>' +
+        '<span class="ap-cmp-cap">' + apEsc(p.cap) + '</span>' +
+        '<span class="ap-cmp-price"><small>12/22 참고가</small>' + apEsc(p.price) + '</span></div>');
+    });
+    h.push('<div class="ap-cmp-sec">기본 제원</div>');
+    AP_CMP_ROWS.forEach(function(row){
+      h.push('<div class="ap-cmp-lab"><span class="ck">' + apEsc(row.label) + (row.hint ? '<em>' + apEsc(row.hint) + '</em>' : '') + '</span></div>');
+      phones.forEach(function(p){
+        var v = apSpecOf(p, row.id);
+        h.push('<div class="ap-cmp-v" data-ap-cmp-row="' + row.id + '"><b>' + apEsc(v[0]) + '</b>' + (v[1] ? '<span>' + apEsc(v[1]) + '</span>' : '') + '</div>');
+      });
+    });
+    h.push('<div class="ap-cmp-corner" aria-hidden="true"></div>');
+    phones.forEach(function(p){
+      h.push('<div class="ap-cmp-gocell"><a class="ap-cmp-go" href="' + apEsc(p.url) + '" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-cmp-q="' + apEsc(p.q) + '" data-ap-cmp-id="' + apEsc(p.id) + '">쿠팡에서 보기 →</a></div>');
+    });
+    h.push('</div></div>');
+    h.push('<p class="ap-cmp-note">제원은 2026-12-22 기준 제조사 공식 발표·공개 자료에서 확인한 값이며, 지역·통신사·저장 용량 옵션에 따라 달라질 수 있어요. 아이폰 배터리 용량은 eSIM 모델 기준 공개 수치, 영상 재생 시간은 Apple 공식 발표 기준이에요. 표시가는 공개 비교 참고가이며 실제 결제 금액과 다를 수 있어요.</p>');
+    h.push('<p class="ap-cmp-note">이 섹션의 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>');
+    var titleN = document.getElementById('apCmpTitleN');
+    if (titleN) titleN.textContent = n + '종';
+    var body = document.getElementById('apCmpBody');
+    if (body) { body.innerHTML = h.join(''); body.scrollTop = 0; }
+    var modal = document.getElementById('apCmpModal');
+    if (modal) modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCmpModal(){
+    var modal = document.getElementById('apCmpModal');
+    if (modal) modal.hidden = true;
+    if (document.body) document.body.style.overflow = '';
+  }
+
+  grid.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-ap-cmp-tog]') : null;
+    if (!t) return;
+    e.preventDefault();
+    toggleCmp(t.getAttribute('data-ap-cmp-tog'));
+  });
+
+  var bar = document.getElementById('apCmpBar');
+  if (bar) {
+    bar.addEventListener('click', function(e){
+      var rm = e.target && e.target.closest ? e.target.closest('[data-ap-cmp-rm]') : null;
+      if (rm) { toggleCmp(rm.getAttribute('data-ap-cmp-rm')); return; }
+      if (e.target && e.target.closest && e.target.closest('#apCmpClear')) { clearCmp(); return; }
+      if (e.target && e.target.closest && e.target.closest('#apCmpOpen')) { openCmpModal(); return; }
+    });
+  }
+
+  var modalEl = document.getElementById('apCmpModal');
+  if (modalEl) {
+    modalEl.addEventListener('click', function(e){
+      if (e.target && e.target.closest && e.target.closest('[data-ap-cmp-close]')) { closeCmpModal(); return; }
+      var go = e.target && e.target.closest ? e.target.closest('.ap-cmp-go[data-ap-cmp-q]') : null;
+      if (go) {
+        var q = go.getAttribute('data-ap-cmp-q') || '';
+        if (q) apCopy(q);
+        var orig = '쿠팡에서 보기 →';
+        go.textContent = '복사됨 ✓ 쿠팡에 붙여넣기';
+        go.classList.add('is-copied');
+        if (go.__t) clearTimeout(go.__t);
+        go.__t = setTimeout(function(){
+          go.textContent = orig;
+          go.classList.remove('is-copied');
+        }, 2600);
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !modalEl.hidden) closeCmpModal();
+    });
+  }
+  syncCmpUI();
 })();
 </script>
 <script>
@@ -2696,12 +3065,12 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa7') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa7', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa8') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa8', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261222-pwa7', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261222-pwa8', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
