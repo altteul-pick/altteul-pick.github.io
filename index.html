@@ -521,13 +521,20 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
   .hv-foot{color:var(--faint)}
   .hv-foot b{color:var(--quiet)}
 }
-/* ── 📱 자급제폰 · 유심 바꾸기 전 챙길 것 (쿠팡 파트너스 카드) ── */
+/* ── 📱 인기 자급제폰 시세 (쿠팡 파트너스 카드 + 기종 필터) ── */
 .ap-gear{margin-top:21px}
 .ap-gear-hd{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 4px; margin-bottom:10px}
 .ap-gear-hd h2{margin:0; min-width:0; font-size:15px; font-weight:800; letter-spacing:-.035em; line-height:1.2; color:#111C33}
 .ap-gear-hd span{flex:0 0 auto; font-size:11px; font-weight:600; color:#9AA6BA; letter-spacing:-.01em; white-space:nowrap}
+.ap-gear-chips{display:flex; gap:6px; padding:0 4px; margin-bottom:10px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.ap-gear-chips::-webkit-scrollbar{display:none}
+.ap-gear-chip{flex:0 0 auto; min-height:32px; padding:0 13px; border:1px solid #DCE4F0; border-radius:999px; background:#fff;
+  color:#5B6B84; font:inherit; font-size:12px; font-weight:700; letter-spacing:-.02em; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .12s ease-out, color .12s ease-out, border-color .12s ease-out}
+.ap-gear-chip.on{background:#1E3A8A; border-color:#1E3A8A; color:#fff; font-weight:800; box-shadow:0 4px 10px rgba(30,58,138,.22)}
+.ap-gear-chip:active{transform:scale(.97)}
 .ap-gear-grid{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
-@media (min-width:900px){ .ap-gear-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:900px){ .ap-gear-grid{grid-template-columns:repeat(5,minmax(0,1fr))} }
 .ap-gear-item{min-width:0; display:flex}
 .ap-gear-card{display:flex; flex-direction:column; width:100%; min-width:0; overflow:hidden; text-decoration:none; color:inherit;
   background:#fff; border:1px solid #E6ECF6; border-radius:16px;
@@ -536,25 +543,38 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .ap-gear-card:active{transform:scale(.98)}
 .ap-gear-thumb{display:block; width:100%; aspect-ratio:1/1; background:#ECF1F8; overflow:hidden}
 .ap-gear-thumb img{display:block; width:100%; height:100%; object-fit:cover}
-.ap-gear-body{display:flex; flex-direction:column; gap:3px; padding:9px 10px 10px}
-.ap-gear-name{display:block; font-size:12.5px; font-weight:800; letter-spacing:-.035em; line-height:1.25; color:#111C33;
+.ap-gear-body{display:flex; flex-direction:column; gap:3px; padding:9px 10px 10px; flex:1 1 auto}
+.ap-gear-top{display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0}
+.ap-gear-name{min-width:0; display:block; font-size:12.5px; font-weight:800; letter-spacing:-.035em; line-height:1.25; color:#111C33;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.ap-gear-desc{display:block; font-size:10.5px; font-weight:500; letter-spacing:-.02em; line-height:1.3; color:#7C8AA3;
+.ap-gear-cap{flex:0 0 auto; padding:1px 4px; border-radius:5px; background:#F1F5F9; color:#64748B;
+  font-size:9.5px; font-weight:700; letter-spacing:-.01em; line-height:1.35; white-space:nowrap}
+.ap-gear-tag{display:block; font-size:10.5px; font-weight:500; letter-spacing:-.02em; line-height:1.3; color:#7C8AA3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ap-gear-price{display:flex; flex-direction:column; gap:1px; margin-top:1px; min-width:0}
+.ap-gear-date{display:block; font-size:9.5px; font-weight:600; letter-spacing:-.01em; line-height:1.25; color:#9AA6BA; white-space:nowrap}
+.ap-gear-price b{display:block; font-size:12.5px; font-weight:800; letter-spacing:-.035em; line-height:1.25; color:#1E3A8A;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ap-gear-go{display:flex; align-items:center; justify-content:center; height:27px; margin-top:5px;
   border-radius:9px; background:#1E3A8A; color:#fff; font-size:11px; font-weight:800; letter-spacing:-.02em; white-space:nowrap}
 .ap-gear-card.is-copied .ap-gear-go{background:#059669}
 .ap-gear-hint{margin:9px 4px 0; font-size:10.5px; font-weight:500; color:#7C8AA3; letter-spacing:-.015em; line-height:1.5}
 .ap-gear-hint b{font-weight:700; color:#3B4E6E}
+.ap-gear-note{margin-top:4px}
 .ap-gear-disclosure{margin:5px 4px 0; padding-top:6px; border-top:1px solid #E6ECF6;
   font-size:9.8px; font-weight:500; color:#9AA6BA; letter-spacing:-.01em; line-height:1.5}
 @media (prefers-color-scheme: dark){
   .ap-gear-hd h2{color:var(--text)}
   .ap-gear-hd span{color:var(--quiet)}
+  .ap-gear-chip{background:var(--card); border-color:var(--line); color:var(--quiet)}
+  .ap-gear-chip.on{background:#2563EB; border-color:#2563EB; color:#fff}
   .ap-gear-card{background:var(--card); border-color:var(--line); box-shadow:0 6px 16px rgba(0,0,0,.35)}
   .ap-gear-thumb{background:rgba(255,255,255,.06)}
   .ap-gear-name{color:var(--text)}
-  .ap-gear-desc{color:var(--quiet)}
+  .ap-gear-cap{background:rgba(255,255,255,.10); color:var(--quiet)}
+  .ap-gear-tag{color:var(--quiet)}
+  .ap-gear-date{color:var(--faint)}
+  .ap-gear-price b{color:#93B8FF}
   .ap-gear-go{background:#2563EB}
   .ap-gear-card.is-copied .ap-gear-go{background:#059669}
   .ap-gear-hint{color:var(--quiet)}
@@ -1093,52 +1113,18 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 
     <section class="ap-gear" aria-labelledby="apGearTitle">
       <div class="ap-gear-hd">
-        <h2 id="apGearTitle">📱 자급제폰 · 유심 바꾸기 전 챙길 것</h2>
-        <span>누르면 검색어 복사</span>
+        <h2 id="apGearTitle">📱 인기 자급제폰 시세</h2>
+        <span>누르면 기종명 복사</span>
       </div>
-      <ul class="ap-gear-grid">
-        <li class="ap-gear-item">
-          <a class="ap-gear-card" href="https://link.coupang.com/a/jlgCzcwn3Q" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="자급제 스마트폰">
-            <span class="ap-gear-thumb"><img src="assets/gear/phone.webp" alt="자급제 스마트폰 제품 사진" width="480" height="480" loading="lazy" decoding="async"></span>
-            <span class="ap-gear-body">
-              <b class="ap-gear-name">자급제 스마트폰</b>
-              <span class="ap-gear-desc">약정 없이 기기만 구매</span>
-              <span class="ap-gear-go" data-ap-gear-go>쿠팡에서 찾기 →</span>
-            </span>
-          </a>
-        </li>
-        <li class="ap-gear-item">
-          <a class="ap-gear-card" href="https://link.coupang.com/a/jlgCzcwn3Q" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="갤럭시 아이폰 고속충전기">
-            <span class="ap-gear-thumb"><img src="assets/gear/charger.webp" alt="고속충전기와 케이블 제품 사진" width="480" height="480" loading="lazy" decoding="async"></span>
-            <span class="ap-gear-body">
-              <b class="ap-gear-name">고속충전기·케이블</b>
-              <span class="ap-gear-desc">새 폰 쓸 때 하나 더</span>
-              <span class="ap-gear-go" data-ap-gear-go>쿠팡에서 찾기 →</span>
-            </span>
-          </a>
-        </li>
-        <li class="ap-gear-item">
-          <a class="ap-gear-card" href="https://link.coupang.com/a/jlgCzcwn3Q" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="강화유리 액정보호필름">
-            <span class="ap-gear-thumb"><img src="assets/gear/film.webp" alt="강화유리 액정보호필름과 케이스 제품 사진" width="480" height="480" loading="lazy" decoding="async"></span>
-            <span class="ap-gear-body">
-              <b class="ap-gear-name">강화유리 필름·케이스</b>
-              <span class="ap-gear-desc">개통 첫날부터 보호</span>
-              <span class="ap-gear-go" data-ap-gear-go>쿠팡에서 찾기 →</span>
-            </span>
-          </a>
-        </li>
-        <li class="ap-gear-item">
-          <a class="ap-gear-card" href="https://link.coupang.com/a/jlgCzcwn3Q" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="유심핀 보조배터리">
-            <span class="ap-gear-thumb"><img src="assets/gear/sim.webp" alt="유심칩과 유심핀, 보조배터리 제품 사진" width="480" height="480" loading="lazy" decoding="async"></span>
-            <span class="ap-gear-body">
-              <b class="ap-gear-name">유심핀·보조배터리</b>
-              <span class="ap-gear-desc">유심 갈아 끼울 때 필수</span>
-              <span class="ap-gear-go" data-ap-gear-go>쿠팡에서 찾기 →</span>
-            </span>
-          </a>
-        </li>
-      </ul>
-      <p class="ap-gear-hint"><b>카드를 누르면</b> 검색어가 복사되고 쿠팡이 새 창으로 열려요. 열린 쿠팡 검색창에 붙여넣기만 하세요.</p>
+      <div class="ap-gear-chips" role="group" aria-label="자급제폰 기종 필터">
+        <button type="button" class="ap-gear-chip on" data-ap-gear-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="ap-gear-chip" data-ap-gear-filter="galaxy" aria-pressed="false">갤럭시</button>
+        <button type="button" class="ap-gear-chip" data-ap-gear-filter="iphone" aria-pressed="false">아이폰</button>
+        <button type="button" class="ap-gear-chip" data-ap-gear-filter="budget" aria-pressed="false">가성비</button>
+      </div>
+      <ul class="ap-gear-grid" id="apGearGrid"></ul>
+      <p class="ap-gear-hint"><b>카드를 누르면</b> 기종명 검색어가 복사되고 쿠팡이 새 창으로 열려요. 열린 쿠팡 검색창에 붙여넣기만 하세요.</p>
+      <p class="ap-gear-hint ap-gear-note">표시가는 2026-12-22 공개 비교 기준 참고가이며, 옵션·할인에 따라 실제 결제 금액과 다를 수 있어요.</p>
       <p class="ap-gear-disclosure">이 섹션의 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </section>
 
@@ -2587,8 +2573,21 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
 })();
 </script>
 <script>
-/* 📱 자급제폰·유심 챙길 것 카드 — 누르면 검색어를 클립보드에 복사하고 쿠팡 파트너스 간편 링크를 새 창으로 연다 */
+/* 📱 인기 자급제폰 시세 — 기종 필터 + 카드 렌더링. 누르면 기종 검색어를 클립보드에 복사하고 쿠팡 파트너스 간편 링크를 새 창으로 연다 */
 (function(){
+  /* url: 쿠팡 파트너스 링크. 기본값은 공용 간편 링크이고, 개별 단축링크가 오면 해당 기종 줄의 url만 바꾸면 된다. */
+  var AP_GEAR_PHONES = [
+    { id:'galaxy-a16',       name:'갤럭시 A16',        cap:'128GB', tag:'가성비 · 효도폰', price:'약 16만~23만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a16.webp',       alt:'삼성 갤럭시 A16 자급제 제품 사진',        q:'삼성 갤럭시 A16 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-a17',       name:'갤럭시 A17',        cap:'128GB', tag:'가성비 · 세컨폰', price:'약 23만~26만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a17.webp',       alt:'삼성 갤럭시 A17 자급제 제품 사진',        q:'삼성 갤럭시 A17 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-a36',       name:'갤럭시 A36',        cap:'128GB', tag:'실속형 · 5G',     price:'약 40만~53만 원',   cats:['galaxy','budget'], img:'assets/gear/phones/galaxy-a36.webp',       alt:'삼성 갤럭시 A36 자급제 제품 사진',        q:'삼성 갤럭시 A36 자급제 128GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-s25',       name:'갤럭시 S25',        cap:'256GB', tag:'전작 플래그십',   price:'약 60만~117만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s25.webp',       alt:'삼성 갤럭시 S25 자급제 제품 사진',        q:'삼성 갤럭시 S25 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-s26-fe',    name:'갤럭시 S26 FE',     cap:'256GB', tag:'준플래그십',       price:'약 89만~91만 원',   cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-fe.webp',    alt:'삼성 갤럭시 S26 FE 자급제 제품 사진',     q:'삼성 갤럭시 S26 FE 자급제 256GB',     url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-s26',       name:'갤럭시 S26',        cap:'256GB', tag:'최신 플래그십',   price:'약 93만~123만 원',  cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26.webp',       alt:'삼성 갤럭시 S26 자급제 제품 사진',        q:'삼성 갤럭시 S26 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'galaxy-s26-ultra', name:'갤럭시 S26 울트라', cap:'256GB', tag:'S펜 · 고화소',    price:'약 161만~177만 원', cats:['galaxy'],          img:'assets/gear/phones/galaxy-s26-ultra.webp', alt:'삼성 갤럭시 S26 울트라 자급제 제품 사진', q:'삼성 갤럭시 S26 울트라 자급제 256GB', url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'iphone-16e',       name:'아이폰 16e',        cap:'128GB', tag:'입문 아이폰',     price:'약 87만 원대',      cats:['iphone'],          img:'assets/gear/phones/iphone-16e.webp',       alt:'Apple 아이폰 16e 자급제 제품 사진',       q:'Apple 아이폰 16e 자급제 128GB',       url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'iphone-17',        name:'아이폰 17',         cap:'256GB', tag:'최신 아이폰',     price:'약 135만~141만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17.webp',        alt:'Apple 아이폰 17 자급제 제품 사진',        q:'Apple 아이폰 17 자급제 256GB',        url:'https://link.coupang.com/a/jlgCzcwn3Q' },
+    { id:'iphone-17-pro',    name:'아이폰 17 Pro',     cap:'256GB', tag:'프로 모델',       price:'약 154만~169만 원', cats:['iphone'],          img:'assets/gear/phones/iphone-17-pro.webp',    alt:'Apple 아이폰 17 Pro 자급제 제품 사진',    q:'Apple 아이폰 17 Pro 자급제',           url:'https://link.coupang.com/a/jlgCzcwn3Q' }
+  ];
   function apLegacyCopy(t){
     try {
       var ta = document.createElement('textarea');
@@ -2606,7 +2605,40 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     }
     return Promise.resolve(apLegacyCopy(t));
   }
-  var cards = document.querySelectorAll('.ap-gear-card[data-ap-gear-q]');
+  var grid = document.getElementById('apGearGrid');
+  if (!grid) return;
+  grid.innerHTML = AP_GEAR_PHONES.map(function(p){
+    return '<li class="ap-gear-item" data-ap-gear-cat="' + p.cats.join(' ') + '">' +
+      '<a class="ap-gear-card" href="' + p.url + '" target="_blank" rel="noopener noreferrer nofollow sponsored" referrerpolicy="no-referrer" data-ap-gear-q="' + p.q + '" data-ap-gear-id="' + p.id + '">' +
+        '<span class="ap-gear-thumb"><img src="' + p.img + '" alt="' + p.alt + '" width="480" height="480" loading="lazy" decoding="async"></span>' +
+        '<span class="ap-gear-body">' +
+          '<span class="ap-gear-top"><b class="ap-gear-name">' + p.name + '</b><span class="ap-gear-cap">' + p.cap + '</span></span>' +
+          '<span class="ap-gear-tag">' + p.tag + '</span>' +
+          '<span class="ap-gear-price"><span class="ap-gear-date">12/22 참고가</span><b>' + p.price + '</b></span>' +
+          '<span class="ap-gear-go" data-ap-gear-go>쿠팡에서 보기 →</span>' +
+        '</span>' +
+      '</a></li>';
+  }).join('');
+
+  var items = Array.prototype.slice.call(grid.querySelectorAll('.ap-gear-item'));
+  var chips = document.querySelectorAll('.ap-gear-chip[data-ap-gear-filter]');
+  Array.prototype.forEach.call(chips, function(chip){
+    chip.addEventListener('click', function(){
+      var key = chip.getAttribute('data-ap-gear-filter') || 'all';
+      Array.prototype.forEach.call(chips, function(c){
+        var on = c === chip;
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      items.forEach(function(li){
+        var cats = ' ' + (li.getAttribute('data-ap-gear-cat') || '') + ' ';
+        var show = key === 'all' || cats.indexOf(' ' + key + ' ') !== -1;
+        if (show) li.removeAttribute('hidden'); else li.setAttribute('hidden', '');
+      });
+    });
+  });
+
+  var cards = grid.querySelectorAll('.ap-gear-card[data-ap-gear-q]');
   Array.prototype.forEach.call(cards, function(card){
     var go = card.querySelector('[data-ap-gear-go]');
     var original = go ? go.textContent : '';
@@ -2636,12 +2668,12 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa4') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa4', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa5') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa5', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261222-pwa4', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261222-pwa5', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
