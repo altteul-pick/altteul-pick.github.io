@@ -1,12 +1,12 @@
 {
  "schema": "altteul-pick-lifetime-lowest-history/v1",
- "asof": "2026-12-22",
- "note": "2026-12-22 수집 데이터에는 과거 가격 시계열이 없어 오늘 1회차 스냅샷부터 시작합니다. 하루 1회 같은 형식의 스냅샷을 history 배열에 추가하면 역대 최저가 갱신을 추적할 수 있습니다.",
+ "asof": "2026-12-23",
+ "note": "2026-12-22 수집 데이터에 과거 가격 시계열이 없어 2026-12-22 1회차 스냅샷부터 시작했습니다. 하루 1회 같은 형식의 스냅샷을 history 배열에 추가해 역대 최저가 갱신을 추적합니다.",
  "segments": [
   {
    "key": "1gb",
    "label": "1GB+",
-   "lifetimeCount": 600,
+   "lifetimeCount": 602,
    "top5": [
     {
      "carrier": "모나",
@@ -58,7 +58,7 @@
   {
    "key": "5gb",
    "label": "5GB+",
-   "lifetimeCount": 486,
+   "lifetimeCount": 489,
    "top5": [
     {
      "carrier": "아이즈모바일",
@@ -97,13 +97,13 @@
      "url": "https://www.uplusmvno.com/plan/plan-list/detail?mvnopPpId=CP0000001035&mvnopPtnId=PC0000000001"
     },
     {
-     "carrier": "알비레오모바일",
-     "name": "알비 심플 7GB/100분 세모통",
-     "price": 1490,
-     "dataText": "월 7GB",
+     "carrier": "조이텔",
+     "name": "JOY 500분 5GB",
+     "price": 1100,
+     "dataText": "월 5GB",
      "qos": "차단·과금",
-     "voice": "100분",
-     "url": "https://www.albireomobile.com/plan/PC1HB00050_ALBR"
+     "voice": "500분",
+     "url": "https://www.phoneb.co.kr/detail/2335211"
     }
    ]
   },
@@ -324,13 +324,26 @@
  ],
  "extra": {
   "unlimitedAllPlans": 7,
-  "lifetimeTotal": 615,
-  "totalPlans": 4963
+  "lifetimeTotal": 617,
+  "totalPlans": 5109
  },
  "history": [
   {
    "date": "2026-12-22",
    "lifetimeTotal": 615,
+   "lowest": {
+    "1gb": 500,
+    "5gb": 550,
+    "7gb1": 6500,
+    "11gb3": 22750,
+    "15gb3": 18900,
+    "100gb5": 26000,
+    "unlim": null
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "lifetimeTotal": 617,
    "lowest": {
     "1gb": 500,
     "5gb": 550,
