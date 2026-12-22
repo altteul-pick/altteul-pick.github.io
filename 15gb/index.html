@@ -155,6 +155,26 @@ footer{margin-top:22px; padding-top:12px; border-top:1px solid var(--line); font
 footer a{color:var(--brand-dark); font-weight:600}
 footer b{color:var(--text)}
 </style>
+<script>
+(function(){
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.get('noview') === '1') { localStorage.setItem('ga_disable', '1'); }
+    if (localStorage.getItem('ga_disable') === '1') return;
+    if (navigator.webdriver) return;
+    if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer/i.test(navigator.userAgent || '')) return;
+  } catch (e) {}
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-CRRJ5RSWRH');
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-CRRJ5RSWRH';
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 <header class="hd">
