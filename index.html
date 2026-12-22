@@ -2503,12 +2503,12 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa2') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa2', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261222pwa3') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261222pwa3', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261222-pwa2', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261222-pwa3', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
