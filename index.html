@@ -2253,6 +2253,7 @@ const DATA = {"carriers":["모빙","이지모바일","큰사람","KG모바일","
     kbdTrapped=false;
     try{ if(searchInputEl && document.activeElement===searchInputEl) searchInputEl.blur(); }catch(e){}
     resetForHome();
+    syncTabs();
     if(homeSearchEl){ clearTimeout(homeSearchEl.__t); homeSearchEl.value=''; }
     if(typeof syncSearchClear==='function') syncSearchClear();
     var gchips=document.querySelectorAll('.ap-gear-chip[data-ap-gear-filter]');
