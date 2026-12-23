@@ -159,7 +159,8 @@ footer b{color:var(--text)}
 (function(){
   try {
     var p = new URLSearchParams(location.search);
-    if (p.get('noview') === '1') { localStorage.setItem('ga_disable', '1'); }
+    if (p.get('noview') === '1' || location.search.indexOf('notrack') !== -1) { localStorage.setItem('pick_notrack', '1'); localStorage.setItem('ga_disable', '1'); }
+    if (localStorage.getItem('pick_notrack') === '1') return;
     if (localStorage.getItem('ga_disable') === '1') return;
     if (navigator.webdriver) return;
     if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer/i.test(navigator.userAgent || '')) return;
@@ -169,6 +170,7 @@ footer b{color:var(--text)}
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', 'G-CRRJ5RSWRH');
+  gtag('config', 'G-7VG4YD7SJX');
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=G-CRRJ5RSWRH';

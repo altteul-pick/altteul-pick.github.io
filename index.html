@@ -1114,7 +1114,8 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
 (function(){
   try {
     var p = new URLSearchParams(location.search);
-    if (p.get('noview') === '1' || location.search.indexOf('notrack') !== -1) { localStorage.setItem('ga_disable', '1'); }
+    if (p.get('noview') === '1' || location.search.indexOf('notrack') !== -1) { localStorage.setItem('pick_notrack', '1'); localStorage.setItem('ga_disable', '1'); }
+    if (localStorage.getItem('pick_notrack') === '1') return;
     if (localStorage.getItem('ga_disable') === '1') return;
     if (navigator.webdriver) return;
     if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer/i.test(navigator.userAgent || '')) return;
@@ -1124,6 +1125,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', 'G-CRRJ5RSWRH');
+  gtag('config', 'G-7VG4YD7SJX');
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=G-CRRJ5RSWRH';
@@ -3179,12 +3181,12 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261223v2') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261223v2', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261223v3') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261223v3', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261223-2', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261223-3', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
