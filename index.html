@@ -304,11 +304,6 @@ button{font:inherit}
 .tgl.on{background:var(--key); color:var(--on-key); border-color:var(--key); font-weight:700}
 .tgl.on .box{border-color:var(--on-key); background:var(--on-key)}
 .tgl.on .box::after{content:""; position:absolute; left:4px; top:0.5px; width:5px; height:9px; border:solid var(--key); border-width:0 2px 2px 0; transform:rotate(40deg)}
-.refrow{display:flex; gap:6px}
-.refrow input{flex:1; min-width:0; min-height:42px; border-radius:10px; border:1.5px solid var(--line); background:var(--fill); color:var(--text); font:inherit; font-size:13px; padding:0 10px; outline:none}
-.refrow input:focus{border-color:var(--brand); background:var(--card)}
-.refrow button{min-height:42px; border:0; border-radius:10px; background:var(--key); color:var(--on-key); font-size:12.5px; font-weight:800; padding:0 14px; cursor:pointer}
-.refstate{font-size:11.5px; color:var(--quiet); margin-top:5px}
 
 /* ── 상세 시트 내용 ── */
 .dtop{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--quiet); font-weight:700; flex-wrap:wrap}
@@ -955,6 +950,34 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
 .gbody .card{border-radius:16px; box-shadow:var(--b-shadow-sm); padding:12px 12px 9px}
 .gmore{min-height:44px; border:0; border-radius:12px; background:var(--b-tint-blue); color:var(--b-blue-d); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer}
 
+/* ── 인터넷 결합 (탭 data-view="group") ── */
+.inetbar{background:var(--b-card); border:0; border-radius:18px; box-shadow:var(--b-shadow); padding:10px 12px 11px; min-width:0}
+.inethead{display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; margin:0 2px 7px; font-size:12.5px; font-weight:800; letter-spacing:-.03em; color:var(--b-ink)}
+.inethead span{font-size:11px; font-weight:600; color:var(--b-faint); letter-spacing:-.01em}
+.inetchips{display:flex; gap:5px; align-items:center; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:1px 1px 2px}
+.inetchips::-webkit-scrollbar{display:none}
+.inetchip{flex:0 0 auto; min-height:34px; padding:0 11px; border:1px solid var(--b-line2); border-radius:999px; background:var(--b-fill2);
+  color:var(--b-ink2); font:inherit; font-size:12px; font-weight:700; letter-spacing:-.02em; display:inline-flex; align-items:center; gap:4px;
+  cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  transition:background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease}
+.inetchip .n{font-size:10.5px; font-weight:700; color:var(--b-faint); letter-spacing:0}
+.inetchip .wait{font-size:10px; font-weight:800; color:var(--b-gold); background:var(--b-tint-gold); border-radius:999px; padding:1px 6px; letter-spacing:0}
+.inetchip.on{background:var(--b-grad); border-color:transparent; color:#fff; font-weight:800; box-shadow:0 3px 8px rgba(37,99,235,.24)}
+.inetchip.on .n{color:rgba(255,255,255,.85)}
+.inetchip.on .wait{background:rgba(255,255,255,.24); color:#fff}
+.inetchip:active{transform:scale(.985)}
+.inetnote{margin:8px 2px 0; font-size:11.5px; color:var(--b-sub); line-height:1.55; letter-spacing:-.01em; word-break:keep-all}
+.inetnote b{color:var(--b-ink); font-weight:800}
+.inetempty{margin:0; padding:24px 14px; border-radius:18px; background:var(--b-card); box-shadow:var(--b-shadow); text-align:center; color:var(--b-sub); font-size:12.5px; line-height:1.65; word-break:keep-all}
+.inetempty b{display:block; color:var(--b-ink); font-size:14px; font-weight:800; margin-bottom:4px; letter-spacing:-.02em}
+#inetList{display:grid; grid-template-columns:minmax(0,1fr); gap:10px}
+@media (min-width:760px){ #inetList{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px} .inetchips{flex-wrap:wrap; overflow-x:visible} }
+.inetline{display:flex; align-items:flex-start; gap:5px; margin:1px 0 0; padding:6px 9px; border-radius:11px; background:var(--b-tint-gold);
+  color:var(--b-gold); font-size:11.5px; font-weight:700; line-height:1.45; letter-spacing:-.01em; word-break:keep-all; min-width:0}
+.inetline .ic{flex:0 0 auto; line-height:1.45}
+.inetline .tx{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-width:0}
+.inetline.plus{background:var(--b-tint-blue); color:var(--b-blue-d)}
+
 /* ── 최저가표 (용량 × QoS 매트릭스) ── */
 .mseg{display:flex; gap:4px; margin:10px 0 12px; padding:4px; background:var(--b-card); border:0; border-radius:16px; box-shadow:var(--b-shadow-sm)}
 .msegbtn{flex:1 1 0; min-height:38px; padding:0 6px; border:0; border-radius:12px; background:transparent; color:var(--b-sub);
@@ -1049,11 +1072,6 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
 .tgl.on{background:var(--b-tint-blue); color:var(--b-blue-d); border-color:var(--b-tint-blue-line); font-weight:800}
 .tgl.on .box{border-color:#2563EB; background:#2563EB}
 .tgl.on .box::after{content:""; position:absolute; left:4.5px; top:1px; width:5px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(40deg)}
-.refrow{display:flex; gap:6px}
-.refrow input{flex:1; min-width:0; min-height:44px; border-radius:12px; border:1.5px solid var(--b-line2); background:var(--b-fill); color:var(--b-ink); font:inherit; font-size:13px; padding:0 11px; outline:none}
-.refrow input:focus{border-color:#2563EB; background:var(--b-card); box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-.refrow button{min-height:44px; border:0; border-radius:12px; background:var(--b-grad); color:#fff; font:inherit; font-size:12.5px; font-weight:800; padding:0 16px; cursor:pointer}
-.refstate{font-size:11.5px; color:var(--b-sub); margin-top:6px}
 
 /* ── 상세 시트 내용 ── */
 .dtop{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--b-sub); font-weight:700; flex-wrap:wrap}
@@ -1229,7 +1247,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
       </button>
       <button type="button" class="hv-q hv-q3" data-go="group">
         <span class="hv-qb"><svg class="hv-ic" aria-hidden="true"><use href="#hv-i-building"/></svg></span>
-        <b>통신사별</b><span class="hv-sr" id="homeGroupSub"></span>
+        <b>인터넷 결합</b><span class="hv-sr" id="homeGroupSub"></span>
       </button>
       <button type="button" class="hv-q hv-q4" data-go="rank">
         <span class="hv-qb"><svg class="hv-ic" aria-hidden="true"><use href="#hv-i-trophy"/></svg></span>
@@ -1394,7 +1412,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
   <nav class="vtabs" id="viewTabs" role="tablist" aria-label="보기">
     <button type="button" class="vtab on" data-view="list" role="tab" aria-selected="true">요금제</button>
     <button type="button" class="vtab" data-view="matrix" role="tab" aria-selected="false">최저가표</button>
-    <button type="button" class="vtab" data-view="group" role="tab" aria-selected="false">통신사별</button>
+    <button type="button" class="vtab" data-view="group" role="tab" aria-selected="false">인터넷 결합</button>
     <button type="button" class="vtab" data-view="rank" role="tab" aria-selected="false">역대 최저가</button>
   </nav>
 </div>
@@ -1552,14 +1570,6 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
         </div>
         <p class="fhint">켜면 각 요금제 옆에 ‘카드 적용 시 월 X원’(최저 0원)을 함께 표시합니다. 전월 실적 조건은 각 카드사/통신사 확인 필요. 실제 청구 금액이 아니며 기본은 꺼짐입니다.</p>
       </section>
-      <section class="fsec">
-        <h3>추천코드 메모 <span class="fsub">이 기기에만 저장</span></h3>
-        <div class="refrow">
-          <input id="refInput" type="text" placeholder="예: 추천코드 1234ABCD 또는 https://..." autocomplete="off" aria-label="추천코드 또는 가입 링크">
-          <button type="button" id="refSave">저장</button>
-        </div>
-        <div class="refstate" id="refState">저장된 내용 없음</div>
-      </section>
     </div>
     <div class="pfoot">
       <button type="button" class="reset" id="filterReset">초기화</button>
@@ -1602,7 +1612,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   //      21 links [[labelIdx,url]],22 evt [[type,tIdx,sIdx]],23 evtFlags,24 optIds
 
   var state = { net:'ALL', carrier:-1, tech:-1, data:'ALL', qos:-2, cat:'ALL', voice:false, life:false, noPb:false,
-                hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', sort:'price', view:'list', shown:50, months:12, minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life' };
+                hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', sort:'price', view:'list', shown:50, months:12, minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life', inet:'all' };
   var DRAFT_KEYS = ['tech','data','qos','voice','life','noPb','hasEvt','opt','subOpt','card','months'];
   var filtered = [];
   var favs = {};
@@ -1731,9 +1741,56 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   // ---------- filtering / sorting ----------
   var ESIM = [];
   for(var ei=0; ei<R.length; ei++){ ESIM[ei] = String(R[ei][3]).toLowerCase().indexOf('esim') !== -1; }
+  // ---------- 인터넷·IPTV 결합 분류 (evtT 문구·요금제명에서 확인된 것만, 추측 없음) ----------
+  var INET_RE = /인터넷|IPTV|SK브로드밴드|브로드밴드/;
+  var INET_SKB_RE = /SK브로드밴드|\bSKB\b/;
+  var INET_UPLUS_RE = /유플러스\s*인터넷|U\+\s*인터넷|LGU\+\s*[^\s]*\s*인터넷/;
+  var INET_KT_RE = /KT\s*인터넷|KT\s*IPTV|스카이라이프\s*인터넷/;
+  var INET_PLUS_RE = /결합/;
+  var PLUS_NAME_RE = /결합/;
+  var INET = [];
+  (function(){
+    for(var i=0;i<R.length;i++){
+      var r=R[i], ev=r[22]||[], nm=String(r[3]||''), texts=[], all=false, skb=false, up=false, kt=false, plus=false;
+      for(var e=0;e<ev.length;e++){
+        var t=EVT_T[ev[e][1]] || '';
+        if(INET_RE.test(t)){ all=true; texts.push(t); }
+        else if(INET_PLUS_RE.test(t)){ plus=true; texts.push(t); }
+        if(INET_SKB_RE.test(t)) skb=true;
+        if(INET_UPLUS_RE.test(t)) up=true;
+        if(INET_KT_RE.test(t)) kt=true;
+      }
+      if(/인터넷|IPTV/.test(nm)){
+        all=true;
+        if(INET_SKB_RE.test(nm)) skb=true;
+        if(INET_UPLUS_RE.test(nm)) up=true;
+        if(INET_KT_RE.test(nm)) kt=true;
+        if(!texts.length) texts.push('인터넷 결합 전용 요금제 (요금제명 기준)');
+      } else if(PLUS_NAME_RE.test(nm)){ plus=true; }
+      if(all) plus=true;
+      INET[i] = { all:all, skb:skb, uplus:up, kt:kt, plus:plus, texts:texts };
+    }
+  })();
+  function inetMatch(i, key){
+    var x=INET[i];
+    if(!x) return false;
+    if(key==='skb') return x.skb;
+    if(key==='uplus') return x.uplus;
+    if(key==='kt') return x.kt;
+    if(key==='plus') return x.plus;
+    return x.all;
+  }
+  function inetLineHtml(i){
+    var x=INET[i]; if(!x) return '';
+    var tx=x.texts||[]; if(!tx.length) return '';
+    var show=tx.slice(0,2).join(' · ');
+    var cls = x.all ? 'inetline' : 'inetline plus';
+    return '<div class="'+cls+'"><span class="ic" aria-hidden="true">'+(x.all?'🔗':'📶')+'</span><span class="tx">'+esc(show)+'</span></div>';
+  }
   function matches(i, st){
     st = st || state;
     var r=R[i];
+    if(st.view==='group' && !inetMatch(i, st.inet || 'all')) return false;
     if(st.net!=='ALL' && r[1]!==st.net) return false;
     if(st.carrier!==-1 && r[0]!==st.carrier) return false;
     if(st.tech!==-1 && r[2]!==st.tech) return false;
@@ -1814,6 +1871,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
       '</div>'+
       '<div class="c2"><span class="spec" title="'+esc(r[4])+'">'+esc(specText(r))+'</span>'+afterHtml(r)+'</div>'+
       '<div class="tags">'+cardTagsHtml(r)+'</div>'+
+      (state.view==='group' ? inetLineHtml(i) : '')+
       '<div class="c3">'+
         '<span class="tot">'+m+'개월 총 <b>'+shortWon(totalFor(r,m))+'</b>('+usimLabel(r)+') · 출처 '+srcCount(r[16])+'곳</span>'+
         '<button type="button" class="fav'+(favs[i]?' on':'')+'" data-id="'+i+'" aria-pressed="'+(favs[i]?'true':'false')+'">'+(favs[i]?'찜됨':'찜')+'</button>'+
@@ -1984,8 +2042,6 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     resultCount.innerHTML = '조건에 맞는 요금제 <b>'+won(total)+'</b>개';
     resultShown.textContent = '';
     var v=state.view, isList=(v==='list'), isMatrix=(v==='matrix'), isGroup=(v==='group'), isRank=(v==='rank');
-    var ungroup = isGroup && hasActiveFilter();   // 전체 상태는 회사별 묶음 유지, 필터·검색 적용 시 묶음 해제(평면 리스트)
-    var showList = isList || ungroup;
     updateCondChip();
     updateFilterBadge();
     renderSubBar();
@@ -1997,14 +2053,14 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     quickBar.hidden=isRank;
     resultHead.hidden=isRank;
     searchBarEl.hidden=isRank;
-    listEl.style.display = showList ? '' : 'none';
+    listEl.style.display = isList ? '' : 'none';
     matrixEl.hidden = !isMatrix;
-    groupEl.hidden = !(isGroup && !ungroup);
+    groupEl.hidden = !isGroup;
     rankEl.hidden = !isRank;
     moreWrap.hidden = true; emptyEl.hidden = true;
     if(isRank){ renderRank(); return; }
     if(isMatrix){ renderMatrix(); return; }
-    if(isGroup && !ungroup){ renderGroups(); return; }
+    if(isGroup){ renderInternet(); return; }
     if(total===0){ listEl.innerHTML=''; emptyEl.hidden=false; return; }
     var upTo=Math.min(total, state.shown), html='';
     for(var k=0;k<upTo;k++) html += cardHtml(filtered[k]);
@@ -2017,43 +2073,53 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     }
   }
 
-  // ---------- carrier group view ----------
-  function renderGroups(){
-    var byCar={};
-    for(var k=0;k<filtered.length;k++){ var i=filtered[k], c=R[i][0]; (byCar[c]=byCar[c]||[]).push(i); }
-    var cs=Object.keys(byCar).map(Number);
-    cs.sort(function(a,b){ return R[byCar[a][0]][10]-R[byCar[b][0]][10]; });
-    var html='';
-    for(var n=0;n<cs.length;n++){
-      var c=cs[n], arr=byCar[c], low=R[arr[0]][10];
-      html+='<section class="gcard" data-c="'+c+'">'+
-        '<button type="button" class="ghead" aria-expanded="false">'+
-          '<span class="gname">'+esc(CAR[c])+'</span>'+
-          '<span class="gcnt">'+won(arr.length)+'개</span>'+
-          '<span class="gmin">'+won(low)+'원~<span>최저가 순</span></span>'+
-          '<span class="chev" aria-hidden="true">▾</span>'+
-        '</button>'+
-        '<div class="gbody" hidden></div>'+
-      '</section>';
+  // ---------- 인터넷 결합 뷰 ----------
+  var INET_DEFS = [
+    ['all','전체(인터넷·IPTV)'],
+    ['skb','SKB 인터넷'],
+    ['uplus','U+ 인터넷'],
+    ['kt','KT 인터넷'],
+    ['plus','+데이터·솔로결합']
+  ];
+  var INET_NOTES = {
+    all:'인터넷(IPTV·케이블 TV 포함) 결합 혜택 문구가 확인된 요금제입니다. 결합 조건·할인 금액은 통신사 공식 채널에서 확인하세요.',
+    skb:'<b>SK브로드밴드</b> 인터넷+IPTV/케이블 결합 할인 문구가 확인된 요금제입니다.',
+    uplus:'<b>유플러스(U+) 인터넷</b>·TV 결합 혜택이 확인된 요금제입니다.',
+    kt:'KT 인터넷 결합은 수집 데이터에서 아직 확인되지 않아 <b>확인 중</b>입니다. 확인되는 대로 추가합니다.',
+    plus:'인터넷·IPTV 결합 외에 <b>추가 데이터·추천결합·솔로결합</b> 등 알뜰폰끼리 묶는 결합 혜택까지 포함한 결과입니다.'
+  };
+  function renderInternet(){
+    var keys=['all','skb','uplus','kt','plus'], counts={}, st={};
+    for(var k in state) st[k]=state[k];
+    for(var kk=0; kk<keys.length; kk++){
+      st.inet=keys[kk]; var n=0;
+      for(var i=0;i<R.length;i++){ if(matches(i, st)) n++; }
+      counts[keys[kk]]=n;
     }
-    groupEl.innerHTML = html || '<div class="empty">조건에 맞는 요금제가 없습니다.</div>';
-  }
-  function openGroup(gcard){
-    var c=+gcard.getAttribute('data-c');
-    var arr=[]; for(var k=0;k<filtered.length;k++){ if(R[filtered[k]][0]===c) arr.push(filtered[k]); }
-    var body=gcard.querySelector('.gbody');
-    var h='';
-    for(var i=0;i<Math.min(10,arr.length);i++) h+=cardHtml(arr[i]);
-    h+='<button type="button" class="gmore" data-more="'+c+'">'+esc(CAR[c])+' 요금제 전체 '+won(arr.length)+'개 보기 →</button>';
-    body.innerHTML=h;
-    body.hidden=false;
-    gcard.classList.add('open');
-    gcard.querySelector('.ghead').setAttribute('aria-expanded','true');
-  }
-  function closeGroup(gcard){
-    gcard.classList.remove('open');
-    gcard.querySelector('.gbody').hidden=true;
-    gcard.querySelector('.ghead').setAttribute('aria-expanded','false');
+    var h='<div class="inetbar"><div class="inethead">인터넷·IPTV 결합 요금제 <span>결합 혜택이 확인된 요금제만</span></div><div class="inetchips" role="group" aria-label="결합 종류">';
+    for(var d=0; d<INET_DEFS.length; d++){
+      var key=INET_DEFS[d][0], lbl=INET_DEFS[d][1], on=(state.inet||'all')===key;
+      h+='<button type="button" class="inetchip'+(on?' on':'')+'" data-inet="'+key+'" aria-pressed="'+(on?'true':'false')+'">'+esc(lbl);
+      if(key==='kt' && counts.kt===0) h+='<span class="wait">확인 중</span>';
+      else h+='<span class="n">'+won(counts[key])+'</span>';
+      h+='</button>';
+    }
+    h+='</div><p class="inetnote">'+(INET_NOTES[state.inet||'all']||INET_NOTES.all)+'</p></div>';
+    var total=filtered.length;
+    if(!total){
+      h += (state.inet==='kt')
+        ? '<div class="inetempty"><b>KT 인터넷 결합은 확인 중입니다</b>현재 수집 데이터에서 KT 인터넷·IPTV 결합 혜택이 확인된 요금제가 없습니다.<br>없는 결합을 추측해 넣지 않고, 확인되는 대로 추가합니다.</div>'
+        : '<div class="inetempty"><b>조건에 맞는 요금제가 없습니다</b>검색어나 필터를 바꿔 보세요.</div>';
+      groupEl.innerHTML = h;
+      resultShown.textContent = '0개 표시';
+      return;
+    }
+    var upTo=Math.min(total, state.shown), listHtml='';
+    for(var q=0;q<upTo;q++) listHtml += cardHtml(filtered[q]);
+    h += '<div id="inetList">'+listHtml+'</div>';
+    if(upTo<total) h += '<div class="morewrap"><button type="button" class="morebtn" id="inetMoreBtn">더 보기 (+'+Math.min(50,total-upTo)+'개)</button><div class="morehint">전체 '+won(total)+'개 중 '+won(upTo)+'개 표시 중</div></div>';
+    groupEl.innerHTML = h;
+    resultShown.textContent = upTo+'개 표시';
   }
 
   // ---------- capacity x qos matrix ----------
@@ -2360,8 +2426,6 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
       html+='</tbody></table></div>';
       if(ids.length>4) html+='<p class="cmpnote">좌우로 밀어서 나머지 요금제도 볼 수 있어요.</p>';
       html+='<p class="cmpnote">'+m+'개월 총액 = 할인 기간은 현재 월 요금, 이후는 정가로 계산(평생할인·기간 미표기는 기간 내내 현재가) + 확인된 유심비 1회.</p>';
-      var ref=''; try{ ref=localStorage.getItem('setting:referral')||''; }catch(e){}
-      if(ref) html+='<p class="cmpnote">저장된 내 추천인 코드/링크: <b>'+esc(ref)+'</b> (가입 화면에 직접 입력하세요)</p>';
       body.innerHTML=html;
     }
     var cs=document.getElementById('compareSheet'); cs.classList.add('show'); updateLock();
@@ -2370,19 +2434,6 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   function srcText(mask){
     var a=[]; for(var s=0;s<SRCS.length;s++){ if(mask & (1<<s)) a.push(SRCS[s]); }
     return a.join(' · ');
-  }
-
-  // ---------- referral setting ----------
-  function initRef(){
-    var inp=document.getElementById('refInput'), st=document.getElementById('refState');
-    var v=''; try{ v=localStorage.getItem('setting:referral')||''; }catch(e){}
-    inp.value=v;
-    st.textContent = v ? ('저장됨: '+v) : '저장된 내용 없음';
-    document.getElementById('refSave').addEventListener('click', function(){
-      var val=inp.value.trim();
-      try{ if(val) localStorage.setItem('setting:referral', val); else localStorage.removeItem('setting:referral'); }catch(e){}
-      st.textContent = val ? ('저장됨: '+val) : '저장된 내용 없음';
-    });
   }
 
   // ---------- view switching ----------
@@ -2467,7 +2518,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   }
   function baseState(){
     return { net:'ALL', carrier:-1, tech:-1, data:'ALL', qos:-2, cat:'ALL', voice:false, life:false, noPb:false,
-             hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life' };
+             hasEvt:false, opt:'ALL', subOpt:null, card:0, q:'', minData:null, maxData:null, qosCat:null, priceMax:null, usimFree:false, esim:false, pbOnly:false, mseg:'life', inet:'all' };
   }
   function countFor(patch){
     var st=baseState();
@@ -2480,7 +2531,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     state.net='ALL'; state.carrier=-1; state.tech=-1; state.data='ALL'; state.qos=-2; state.cat='ALL';
     state.voice=false; state.life=false; state.noPb=false; state.hasEvt=false; state.opt='ALL'; state.subOpt=null; state.card=0; state.mseg='life';
     state.minData=null; state.maxData=null; state.qosCat=null; state.priceMax=null; state.usimFree=false; state.esim=false; state.pbOnly=false;
-    state.sort='price'; state.q=''; state.shown=50; state.view='list';
+    state.sort='price'; state.q=''; state.shown=50; state.view='list'; state.inet='all';
     var ss=document.getElementById('sortSelect'); if(ss) ss.value='price';
     var si=document.getElementById('searchInput'); if(si) si.value='';
     if(typeof syncSearchClear==='function') syncSearchClear();
@@ -2550,7 +2601,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     if(!homeEl) return;
     var hm=document.getElementById('homeMeta'); if(hm) hm.textContent=won(R.length)+'개';
     var ha=document.getElementById('homeAllSub'); if(ha) ha.textContent=won(R.length)+'개 · '+CAR.length+'사';
-    var hg=document.getElementById('homeGroupSub'); if(hg) hg.textContent=CAR.length+'곳 최저가';
+    var hg=document.getElementById('homeGroupSub'); if(hg){ var nIn=0; for(var ii=0; ii<INET.length; ii++){ if(INET[ii] && INET[ii].all) nIn++; } hg.textContent='인터넷·IPTV 결합 '+won(nIn)+'개'; }
   }
   function initHome(){
     renderHomeTop();
@@ -2612,6 +2663,8 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     }
     var vtab=t.closest && t.closest('#viewTabs .vtab');
     if(vtab){ setView(vtab.getAttribute('data-view')); return; }
+    var ic=t.closest && t.closest('#groupView .inetchip');
+    if(ic){ state.inet=ic.getAttribute('data-inet')||'all'; state.shown=50; refilter(); return; }
     var qnet=t.closest && t.closest('#netChips .qchip');
     if(qnet){ var nv=qnet.getAttribute('data-net'); state.net=(nv==='ALL')?'ALL':+nv; state.carrier=-1; syncQuick(); refilter(); return; }
     var qk=t.closest && t.closest('#quickChips .qchip');
@@ -2661,11 +2714,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     if(favb){ var fid=+favb.getAttribute('data-id'); setFav(fid, !favs[fid]); return; }
     var opb=t.closest && t.closest('[data-open]');
     if(opb){ openDetail(+opb.getAttribute('data-open')); return; }
-    if(t.closest && t.closest('#moreBtn')){ state.shown+=50; render(); return; }
-    var gh=t.closest && t.closest('.ghead');
-    if(gh){ var gc=gh.parentElement; if(gc.classList.contains('open')) closeGroup(gc); else openGroup(gc); return; }
-    var gm=t.closest && t.closest('.gmore');
-    if(gm){ state.carrier=+gm.getAttribute('data-more'); setView('list'); syncQuick(); refilter(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if(t.closest && (t.closest('#moreBtn') || t.closest('#inetMoreBtn'))){ state.shown+=50; render(); return; }
     var mc=t.closest && t.closest('.mcell[data-t]');
     if(mc){
       var tt=+mc.getAttribute('data-t'), cc=mc.getAttribute('data-col'), mmx=mc.getAttribute('data-max');
@@ -2774,7 +2823,6 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   buildSheetChips();
   buildRank();
   updatePeriodLabels();
-  initRef();
   loadFavs(); updateBar();
   syncQuick();
   refilter();
@@ -3181,12 +3229,12 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261223v3') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261223v3', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261224v1') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261224v1', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261223-3', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261224-1', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();
