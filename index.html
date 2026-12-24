@@ -1382,6 +1382,11 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
     <a href="5g/"><b><span class="dot all"></span>5G 알뜰폰</b><span>1,389개 · 최저 10원~</span></a>
     <a href="lte/"><b><span class="dot all"></span>LTE 알뜰폰</b><span>3,686개 · 최저 0원~</span></a>
     <a href="unlimited-call/"><b><span class="dot all"></span>통화 무제한</b><span>2,782개 · 최저 0원~</span></a>
+    <a href="guide/"><b><span class="dot all"></span>알뜰폰 가이드</b><span>총정리 허브</span></a>
+    <a href="guide/best-2026-12/"><b><span class="dot all"></span>12월 최저가 총정리</b><span>구간별 최저가</span></a>
+    <a href="guide/lifetime-vs-promo/"><b><span class="dot all"></span>평생 vs 기간할인</b><span>차이·계산법</span></a>
+    <a href="guide/internet-bundle/"><b><span class="dot all"></span>인터넷 결합 가이드</b><span>SK·KT·LG U+</span></a>
+    <a href="guide/self-activation/"><b><span class="dot all"></span>셀프개통 체크리스트</b><span>유심·eSIM·번호이동</span></a>
     </div>
   </nav>
 <details class="about" id="aboutDetails">
@@ -1420,7 +1425,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
     <footer class="hv-foot">
       <b>출처: 알뜰폰허브 · 모요 · 알닷 · 폰비 · 세모통 · 우체국 알뜰폰 · SK세븐모바일 공식 · KT엠모바일 공식 공개 데이터</b> · 데이터 기준 2026-12-24<br>
       모요 · 세모통 · 알닷 · 폰비 · 알뜰폰허브 · 우체국 알뜰폰 등 · 가격·혜택은 변동될 수 있으니 가입 전 각 통신사 공식 채널에서 확인하세요.<br>
-      <span class="foot-links"><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a></span>
+      <span class="foot-links"><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="guide/">알뜰폰 가이드</a> · <a href="carriers/">통신사별 최저가</a></span>
     </footer>
   </main>
 </div>
@@ -1513,7 +1518,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
   <footer>
     알뜰픽 (알픽) — 알뜰요금제·평생요금제 최저가 비교 · 데이터 기준일 2026-12-24 · 인터넷 결합 확인일 2026-12-24<br>
     가격·혜택은 변동될 수 있으니 가입 전 각 통신사 공식 채널에서 확인하세요.<br>
-    <span class="foot-links"><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a></span>
+    <span class="foot-links"><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="guide/">알뜰폰 가이드</a> · <a href="carriers/">통신사별 최저가</a></span>
   </footer>
 </div>
 
@@ -3421,12 +3426,12 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261224v3') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261224v3', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261224seo2') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261224seo2', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261224-3', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261224-seo2', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();

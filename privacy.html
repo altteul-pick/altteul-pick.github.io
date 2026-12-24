@@ -107,6 +107,49 @@ table.sum th{background:var(--fill); font-weight:800; color:var(--quiet); white-
   document.head.appendChild(s);
 })();
 </script>
+<script>
+/* ── 무료 카운터 Abacus — GA4와 병행, 누적·일별 조회수와 순방문자 집계. ?notrack / ?noview=1 / 봇 제외 ── */
+(function(){
+  try {
+    var NS = 'altteul-pick.github.io';
+    var search = location.search || '';
+    var params = new URLSearchParams(search);
+    if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+      try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+      try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem('pick_notrack') === '1') return;
+      if (localStorage.getItem('ga_disable') === '1') return;
+    } catch (e) {}
+    if (navigator.webdriver) return;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return;
+    if (host !== NS && host !== 'www.' + NS) return;
+    var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+    var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    function ping(key) {
+      try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+    }
+    ping('total');
+    ping('day-' + kst);
+    try {
+      if (localStorage.getItem('altteul_uv_date') !== kst) {
+        localStorage.setItem('altteul_uv_date', kst);
+        ping('uv-' + kst);
+      }
+      if (localStorage.getItem('altteul_uv_ever') !== '1') {
+        localStorage.setItem('altteul_uv_ever', '1');
+        ping('uv-total');
+      }
+    } catch (e) {}
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <header class="hero">

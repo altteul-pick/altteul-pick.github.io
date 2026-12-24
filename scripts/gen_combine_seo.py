@@ -53,6 +53,50 @@ GA_SNIPPET = """<script>
 })();
 </script>"""
 
+# 무료 카운터 Abacus — GA4와 병행, 누적·일별 조회수/순방문자. ?notrack·?noview=1·봇·비운영 호스트 제외
+ABACUS_SNIPPET = """<script>
+(function(){
+  try {
+    var NS = 'altteul-pick.github.io';
+    var search = location.search || '';
+    var params = new URLSearchParams(search);
+    if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+      try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+      try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem('pick_notrack') === '1') return;
+      if (localStorage.getItem('ga_disable') === '1') return;
+    } catch (e) {}
+    if (navigator.webdriver) return;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return;
+    if (host !== NS && host !== 'www.' + NS) return;
+    var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+    var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    function ping(key) {
+      try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+    }
+    ping('total');
+    ping('day-' + kst);
+    try {
+      if (localStorage.getItem('altteul_uv_date') !== kst) {
+        localStorage.setItem('altteul_uv_date', kst);
+        ping('uv-' + kst);
+      }
+      if (localStorage.getItem('altteul_uv_ever') !== '1') {
+        localStorage.setItem('altteul_uv_ever', '1');
+        ping('uv-total');
+      }
+    } catch (e) {}
+  } catch (e) {}
+})();
+</script>"""
+
 # ---------------- data ----------------
 src_main = (ROOT / 'index.html').read_text(encoding='utf-8')
 _i = src_main.index('const DATA = ')
@@ -935,6 +979,15 @@ COMBINE_NAV = [
     ('combine/kt', 'KT 결합', 'kt'),
 ]
 
+# 검색 유입용 비교·가이드 (/guide/) — scripts/gen_carrier_guide_seo.py와 같은 목록을 유지한다
+GUIDE_NAV = [
+    ('guide', '알뜰폰 가이드', 'all', '총정리 허브'),
+    ('guide/best-2026-12', '12월 최저가 총정리', 'all', '구간별 최저가'),
+    ('guide/lifetime-vs-promo', '평생 vs 기간할인', 'all', '차이·계산법'),
+    ('guide/internet-bundle', '인터넷 결합 가이드', 'all', 'SK·KT·LG U+'),
+    ('guide/self-activation', '셀프개통 체크리스트', 'all', '유심·eSIM·번호이동'),
+]
+
 def _page_href(slug, prefix):
     return prefix + slug + '/'
 
@@ -946,6 +999,9 @@ def relgrid_html(cur_slug, prefix):
     for p in ALL_PAGES:
         cur = ' aria-current="page"' if p['slug'] == cur_slug else ''
         out.append(f'<a href="{_page_href(p["slug"], prefix)}"{cur}><b><span class="dot {p["dot"]}"></span>{esc(p["nav"])}</b><span>{SUBS[p["slug"]][1]}</span></a>')
+    for gslug, gnav, gdot, gsub in GUIDE_NAV:
+        cur = ' aria-current="page"' if gslug == cur_slug else ''
+        out.append(f'<a href="{_page_href(gslug, prefix)}"{cur}><b><span class="dot {gdot}"></span>{esc(gnav)}</b><span>{esc(gsub)}</span></a>')
     out.append(f'<a href="{prefix}"><b><span class="dot"></span>전체 요금제 비교</b><span>메인 앱 · {N_ALL:,}개 · {N_CAR}개사</span></a>')
     return '<div class="relgrid">' + ''.join(out) + '</div>'
 
@@ -955,6 +1011,8 @@ def seo_nav_html():
         items.append(f'    <a href="{cslug}/"><b><span class="dot {cdot}"></span>{esc(cnav)}</b><span>{COMBINE_SUBS[cslug]}</span></a>')
     for p in ALL_PAGES:
         items.append(f'    <a href="{p["slug"]}/"><b><span class="dot {p["dot"]}"></span>{esc(p["nav"])}</b><span>{SUBS[p["slug"]][1]}</span></a>')
+    for gslug, gnav, gdot, gsub in GUIDE_NAV:
+        items.append(f'    <a href="{gslug}/"><b><span class="dot {gdot}"></span>{esc(gnav)}</b><span>{esc(gsub)}</span></a>')
     return ('<nav class="seo-nav" aria-label="검색어별 알뜰폰 최저가 페이지">\n'
             '    <h2 class="seo-nav-title">검색어별 알뜰폰 최저가</h2>\n'
             '    <div class="seo-nav-grid">\n' + '\n'.join(items) + '\n'
@@ -1011,6 +1069,7 @@ def html_shell(title, desc, keywords, canonical, robots, ld_json, prefix, body_h
 {CSS}
 </style>
 {GA_SNIPPET}
+{ABACUS_SNIPPET}
 </head>
 <body>
 {body_html}
@@ -1032,7 +1091,9 @@ def footer_links(prefix):
             f'<a href="{prefix}combine/">인터넷 결합 찾기</a>'
             f'<a href="{prefix}combine/skb/">SKT·SKB 결합</a>'
             f'<a href="{prefix}combine/uplus/">LG U+ 결합</a>'
-            f'<a href="{prefix}combine/kt/">KT 결합</a>')
+            f'<a href="{prefix}combine/kt/">KT 결합</a>'
+            f'<a href="{prefix}carriers/">통신사별 최저가</a>'
+            f'<a href="{prefix}guide/">알뜰폰 가이드</a>')
 
 def jsonld_page(anchor, name, desc, crumbs, list_obj, qa):
     graph = [
@@ -1537,6 +1598,9 @@ def main():
     n_urls = build_sitemap()
     print('sitemap urls:', n_urls)
     print('index updated:', update_index_nav())
+    # 통신사 45곳 개별 SEO 페이지·가이드 5종·sitemap 보강까지 한 번에 재생성
+    import subprocess, sys
+    subprocess.run([sys.executable, str(SCRIPTS / 'gen_carrier_guide_seo.py')], check=True)
     # forbidden check
     bad = []
     for fp in list(ROOT.glob('*/index.html')) + [ROOT / 'index.html']:

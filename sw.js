@@ -1,5 +1,5 @@
 /* 알뜰픽 서비스워커 — 배포 시 SW_VERSION만 올리면 구버전 캐시가 정리된다 */
-const SW_VERSION = '20261224-3';
+const SW_VERSION = '20261224-seo2';
 const CACHE_NAME = 'altteul-pick-' + SW_VERSION;
 
 /* install: 최소 필수 파일(manifest·아이콘)만 프리캐시한다.

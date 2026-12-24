@@ -1,0 +1,1184 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+알뜰픽(altteul-pick.github.io) 통신사 45곳 개별 SEO 페이지 · 검색 유입용 가이드 5종 재생성 (2026-12-24)
+  · index.html의 const DATA(현행 5,109건·45개사)를 읽어
+    1) /carriers/{slug}/index.html — 통신사 45개사 개별 페이지
+    2) /carriers/index.html — 45개사 허브(각 개별 페이지로 내부 링크)
+    3) /guide/, /guide/best-2026-12/, /guide/lifetime-vs-promo/,
+       /guide/internet-bundle/, /guide/self-activation/ — 비교·가이드 5종
+    4) sitemap.xml에 신규 URL 전수 반영(기존 URL 100% 보존)
+  · 각 페이지: title/description/canonical/OG/twitter, @graph JSON-LD,
+    GA4 2종(G-CRRJ5RSWRH · G-7VG4YD7SJX) + Abacus 카운터(?notrack·?noview=1·봇 제외),
+    모바일 390px 대응(landing.css), /carriers/·/guide/·/combine/·홈 상호 내부 링크.
+  · 재실행: python3 scripts/gen_carrier_guide_seo.py
+    (또는 매일 04:30 자동 갱신 스크립트인 scripts/gen_combine_seo.py가 끝에서 자동 호출)
+"""
+import sys, json, re, html, pathlib, importlib.util
+import xml.etree.ElementTree as ET
+from collections import Counter
+
+SCRIPTS = pathlib.Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+BASE = 'https://altteul-pick.github.io/'
+
+# 공용 생성기(gen_combine_seo.py)의 DATA·CSS·카드·셸을 그대로 재사용한다
+_spec = importlib.util.spec_from_file_location('gen_combine_seo', str(SCRIPTS / 'gen_combine_seo.py'))
+g = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(g)
+
+g.build_grids()
+COMB = g.classify_plans()
+g.COMB = COMB
+# relgrid_html()가 쓰는 결합 카운트 라벨을 gen_combine_seo.main()과 동일하게 채워 둔다
+_nU = len(COMB['uplus']['strict']); _nS = len(COMB['skb']['strict']); _nK = len(COMB['kt']['strict'])
+g.COMBINE_SUBS['combine'] = f'LG U+ {_nU:,} · SKB {_nS:,} · KT 확인 중'
+g.COMBINE_SUBS['combine/uplus'] = f'{_nU:,}개 · 공식 확인'
+g.COMBINE_SUBS['combine/skb'] = f'{_nS:,}개 · 공식 확인'
+g.COMBINE_SUBS['combine/kt'] = '요금제 단위 확인 중'
+
+LASTMOD = g.LASTMOD
+DATADATE = g.DATADATE
+ROWS = g.ROWS
+CARRIERS = g.CARRIERS
+NET_NAMES = g.NET_NAMES
+NET_CLS = g.NET_CLS
+BROADBAND = {
+    'skb': 'SK브로드밴드(알뜰한 결합)',
+    'kt': 'KT(인터넷–MVNO 이동전화 결합)',
+    'uplus': 'LG U+(참 쉬운 가족 결합)',
+}
+
+# ---------------- 통신사 슬러그 매핑(45개사, 영문 직관·충돌 없음) ----------------
+SLUGS = {
+    '큰사람': 'keunsaram',
+    'KG모바일': 'kgmobile',
+    '프리티': 'freet',
+    'KT엠모바일': 'ktmmobile',
+    '쉐이크모바일': 'shakemobile',
+    'A모바일': 'amobile',
+    '고고모바일': 'gogomobile',
+    '에이모바일': 'emobile',
+    '티플러스': 'tplus',
+    'GME모바일': 'gmemobile',
+    '모나': 'mona',
+    '모빙': 'mobing',
+    '슈가모바일': 'sugamobile',
+    '아이즈모바일': 'eyesmobile',
+    '이지모바일': 'egmobile',
+    '스마텔': 'smartel',
+    '이야기모바일': 'eyagi',
+    '찬스모바일': 'chansmobile',
+    '핀다이렉트': 'findirect',
+    '시월모바일': 'siwolmobile',
+    '조이텔': 'joytel',
+    '토스모바일': 'tossmobile',
+    '인스모바일': 'insmobile',
+    '더원모바일': 'theonemobile',
+    'WELL': 'well',
+    '위너스텔': 'winnerstel',
+    '마블링': 'marbling',
+    '아시아모바일': 'asiamobile',
+    '알비레오모바일': 'albireomobile',
+    '유니컴즈': 'unicomz',
+    '에스원안심모바일': 's1ansimmobile',
+    '에르엘': 'erel',
+    'LG헬로모바일': 'hellomobile',
+    'SK세븐모바일': 'sk7mobile',
+    'KB리브모바일': 'kblivemobile',
+    'KCTV': 'kctv',
+    'KT스카이라이프': 'ktskylife',
+    'U+유모바일': 'umobile',
+    '비즈인모바일': 'bizinmobile',
+    '다날모바일': 'danalmobile',
+    '코로': 'koro',
+    'U+공식온라인스토어': 'uplusstore',
+    'SKT air': 'sktair',
+    'KT': 'kt',
+    'LG U+': 'lgu',
+}
+assert len(SLUGS) == len(CARRIERS), (len(SLUGS), len(CARRIERS))
+assert set(SLUGS) == set(CARRIERS), set(CARRIERS) ^ set(SLUGS)
+assert len(set(SLUGS.values())) == len(SLUGS), 'duplicate slug'
+SLUG_BY_IDX = [SLUGS[n] for n in CARRIERS]
+
+esc = g.esc
+won = g.won
+
+# ---------------- 데이터 집계 ----------------
+CAR_ROWS = {ci: sorted([r for r in ROWS if r[0] == ci], key=g.sortkey) for ci in range(len(CARRIERS))}
+assert all(len(v) > 0 for v in CAR_ROWS.values()), [CARRIERS[k] for k, v in CAR_ROWS.items() if not v]
+
+COMB_BY_CAR = {ci: Counter() for ci in range(len(CARRIERS))}
+for key in g.ISP_KEYS:
+    for rec in COMB[key]['strict']:
+        COMB_BY_CAR[rec['r'][0]][key] += 1
+
+
+def is_promo(r):
+    """기간할인: 할인 기간(개월)이 있고 할인 종료 후 정가가 현재 월 요금보다 비쌈"""
+    pm, p, reg = r[11], r[10], r[12]
+    return pm is not None and pm > 0 and reg > p
+
+
+LIFE_ROWS = sorted([r for r in ROWS if g.is_life(r)], key=g.sortkey)
+PROMO_ROWS = sorted([r for r in ROWS if is_promo(r)], key=g.sortkey)
+ESIM_ROWS = [r for r in ROWS if 'esim' in str(r[3]).lower()]
+USIMFREE_ROWS = g.SUBS['usim-free'][0]
+
+
+def pct(part, whole):
+    return round(part * 100 / whole) if whole else 0
+
+
+# ---------------- 공용 HTML 조각 ----------------
+def faq_html(qa):
+    return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in qa)
+
+
+def xnav_guide(cur_gslug, prefix):
+    out = []
+    for gslug, gnav, gdot, gsub in g.GUIDE_NAV:
+        cur = ' aria-current="page"' if gslug == cur_gslug else ''
+        out.append(f'<a href="{prefix}{gslug}/"{cur}>{esc(gnav)}</a>')
+    out.append(f'<a href="{prefix}carriers/">통신사 45곳</a>')
+    out.append(f'<a href="{prefix}combine/">인터넷 결합</a>')
+    return '<nav class="xnav" aria-label="알뜰픽 가이드 이동">' + ''.join(out) + '</nav>'
+
+
+def xnav_carrier(slug, prefix):
+    out = [
+        f'<a href="{prefix}carriers/">통신사 45곳</a>',
+        f'<a href="{prefix}lifetime/">평생요금제</a>',
+        f'<a href="{prefix}10gb/">10GB 이상</a>',
+        f'<a href="{prefix}15gb/">15GB 이상</a>',
+        f'<a href="{prefix}100gb/">100GB 이상</a>',
+        f'<a href="{prefix}combine/">인터넷 결합</a>',
+        f'<a href="{prefix}guide/">가이드</a>',
+    ]
+    return '<nav class="xnav" aria-label="알뜰픽 관련 페이지 이동">' + ''.join(out) + '</nav>'
+
+
+def related_nav(cur_slug, prefix):
+    return ('<nav class="related" aria-label="알뜰폰 검색어별 최저가·가이드">\n'
+            '    <h2 class="sec-h2">알뜰폰 검색어별 최저가 · 가이드</h2>\n'
+            f'    {g.relgrid_html(cur_slug, prefix)}\n'
+            '  </nav>\n')
+
+
+def footer(prefix):
+    return g.FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, footer_links=g.footer_links(prefix))
+
+
+def plan_link_or_text(r, cap=46):
+    nm = str(r[3])
+    disp = nm if len(nm) <= cap else nm[:cap - 1].rstrip() + '…'
+    return f'<a href="{esc(g.primary_link(r))}" target="_blank" rel="noopener noreferrer">{esc(disp)}</a>'
+
+
+def carrier_itemlist(anchor, rows, list_id='top10', title='최저가 TOP'):
+    return {
+        '@type': 'ItemList', '@id': f'{anchor}#{list_id}',
+        'name': f'{title} (현재 월 요금 낮은 순)',
+        'numberOfItems': len(rows),
+        'itemListOrder': 'https://schema.org/ItemListOrderAscending',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': str(r[3]),
+             'url': g.primary_link(r),
+             'description': f'{NET_NAMES[r[1]]} · {r[4]} · 통화 {r[7]} · 월 {won(r[10])}원'}
+            for i, r in enumerate(rows)
+        ],
+    }
+
+
+def guide_jsonld(anchor, title, desc, crumbs, qa, kind='Article', extra=None):
+    node = {
+        '@type': kind, '@id': f'{anchor}#webpage', 'url': anchor, 'name': title,
+        'headline': title, 'description': desc, 'inLanguage': 'ko-KR',
+        'datePublished': LASTMOD, 'dateModified': LASTMOD,
+        'author': {'@type': 'Organization', 'name': '알뜰픽', 'url': BASE},
+        'publisher': {'@type': 'Organization', 'name': '알뜰픽 (알픽)', 'url': BASE},
+        'mainEntityOfPage': {'@type': 'WebPage', '@id': anchor},
+        'isPartOf': {'@type': 'WebSite', 'name': '알뜰픽 (알픽)', 'url': BASE},
+        'primaryImageOfPage': {'@type': 'ImageObject', 'url': f'{BASE}og.png', 'width': 1200, 'height': 630},
+        'breadcrumb': {'@id': f'{anchor}#breadcrumb'},
+    }
+    graph = [
+        node,
+        {'@type': 'BreadcrumbList', '@id': f'{anchor}#breadcrumb', 'itemListElement': crumbs},
+        {'@type': 'FAQPage', '@id': f'{anchor}#faq', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa
+        ]},
+    ]
+    if extra:
+        graph.append(extra)
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/')
+
+
+def page(anchor, prefix, title, desc, keywords, robots, ld, body):
+    return g.html_shell(title, desc, keywords, anchor, robots, ld, prefix, body)
+
+
+# =====================================================================
+# 작업 1: 통신사별 개별 SEO 페이지 (/carriers/{slug}/)
+# =====================================================================
+def build_carrier_page(ci):
+    name = CARRIERS[ci]
+    slug = SLUG_BY_IDX[ci]
+    rows = CAR_ROWS[ci]
+    n = len(rows)
+    minp = rows[0][10]
+    top = rows[:10]
+    nets = Counter(r[1] for r in rows)
+    techs = Counter(r[2] for r in rows)
+    lifes = [r for r in rows if g.is_life(r)]
+    promos = [r for r in rows if is_promo(r)]
+    esims = [r for r in rows if 'esim' in str(r[3]).lower()]
+    usimfree = [r for r in rows if bool(r[23] & 8) or r[19] == 0]
+    comb = COMB_BY_CAR[ci]
+    nc = sum(comb.values())
+    main_net = nets.most_common(1)[0][0]
+    dot = NET_CLS[main_net]
+
+    nets_short = ' · '.join(f'{NET_NAMES[k]} {nets[k]:,}개' for k in (0, 1, 2) if nets[k])
+    nets_txt = ', '.join(f'{NET_NAMES[k]} {nets[k]:,}개' for k in (0, 1, 2))
+    tech_txt = ', '.join(f'{g.TECH[k]} {techs[k]:,}개' for k in (0, 1) if techs[k])
+
+    anchor = f'{BASE}carriers/{slug}/'
+    title = f'{name} 알뜰폰 요금제 추천·최저가 비교 ({n:,}개) | 알뜰픽'
+    desc = (f'{name} 알뜰폰 요금제 {n:,}개 최저가 비교. 최저 월 {won(minp)}원, {nets_short}. '
+            f'평생할인 {len(lifes):,}개 · 인터넷 결합 확인 {nc:,}개. 데이터·통화·12개월 총액까지 {DATADATE} 기준.')
+    if len(desc) > 155:
+        desc = (f'{name} 알뜰폰 요금제 {n:,}개 최저가 비교. 최저 월 {won(minp)}원, '
+                f'평생할인 {len(lifes):,}개 · 인터넷 결합 확인 {nc:,}개. {DATADATE} 기준.')
+    keywords = (f'{name}, {name} 알뜰폰, {name} 요금제, {name} 알뜰폰 요금제 추천, {name} 최저가, '
+                f'{name} 유심, {name} eSIM, 알뜰폰 최저가, 알뜰요금제, 알뜰픽')
+
+    best = rows[0]
+    best_disc = g.disc(best)[1]
+    lead = (f'{name}의 알뜰폰 요금제 {n:,}개를 현재 월 요금이 싼 순서로 정리했습니다. '
+            f'통신망은 {nets_short}이며, 가장 싼 요금제는 {best[3]}({best[4]}) 월 {won(minp)}원입니다.')
+
+    # FAQ (실제 DATA 기반 4개)
+    qa = []
+    qa.append((f'{name} 알뜰폰 요금제 중 가장 싼 요금제는?',
+               f'{best[3]} ({best[4]} · 통화 {best[7]}) 월 {won(minp)}원입니다. {best_disc}, '
+               f'12개월 총액 {won(g.total_for(best, 12))}원 ({DATADATE} 기준). '
+               f'같은 가격이면 데이터가 많은 순서로 정리했으며, 가입 전 {name} 공식 채널에서 최종 조건을 확인하세요.'))
+    qa.append((f'{name}은 어느 통신망을 쓰나요?',
+               f'알뜰픽이 수집한 {name} 요금제 {n:,}개 중 {nets_txt}이고, 통신 기술은 {tech_txt}입니다. '
+               f'eSIM 표기 요금제는 {len(esims):,}개, 유심 무료 혜택 표기 요금제는 {len(usimfree):,}개입니다 ({DATADATE} 기준).'))
+    if lifes:
+        lb = lifes[0]
+        qa.append((f'{name} 평생요금제가 있나요?',
+                   f'네, {name} 요금제 중 평생할인 요금제가 {len(lifes):,}개 있습니다. 가장 싼 평생할인 요금제는 '
+                   f'{lb[3]}({lb[4]}) 월 {won(lb[10])}원입니다. 평생할인은 할인 기간 없이 같은 월 요금이 유지되는 표기 기준입니다.'))
+    else:
+        qa.append((f'{name} 평생요금제가 있나요?',
+                   f'현재 수집된 {name} 요금제 {n:,}개 중 평생할인 표기 요금제는 없습니다. '
+                   f'기간할인 요금제는 할인 종료 후 정가로 오르므로 12개월 총액을 함께 확인하세요 ({DATADATE} 기준).'))
+    partners = [k for k in g.ISP_KEYS if name in g.ISP_BRANDS[k]]
+    if nc:
+        hits = ', '.join(f'{g.COMBINE_INFO[k]["name"]} {comb[k]}개' for k in g.ISP_KEYS if comb[k])
+        comb_ans = (f'{name} 요금제 중 요금제 단위로 인터넷 결합이 공식 확인된 요금제는 {nc:,}개입니다({hits}). '
+                    f'인터넷 요금 할인 금액과 최소 데이터 스펙 등 자세한 결합 조건은 알뜰픽 인터넷 결합 페이지에서 확인하세요.')
+    elif partners:
+        pn = ', '.join(BROADBAND[k] for k in partners)
+        comb_ans = (f'현재 수집 데이터에서 {name} 요금제 중 요금제 단위로 공식 확인된 인터넷 결합 요금제는 없습니다. '
+                    f'다만 {name}은(는) {pn} 공식 제휴사 목록에 있어 사업자·요금제별 협의에 따라 결합이 가능할 수 있습니다. '
+                    f'가입 전 {name} 고객센터와 인터넷 통신사에서 확인하세요.')
+    else:
+        comb_ans = (f'현재 수집 데이터에서 {name} 요금제 중 요금제 단위로 공식 확인된 인터넷 결합 요금제는 없고, '
+                    f'SK브로드밴드·KT·LG U+ 공식 제휴사 목록에도 없습니다. '
+                    f'결합 여부는 요금제별로 달라질 수 있으니 가입 전 {name} 고객센터에서 확인하세요 ({LASTMOD} 확인 기준).')
+    qa.append((f'{name} 요금제로 인터넷 결합이 되나요?', comb_ans))
+
+    # 대표 데이터 구간 최저가
+    brackets = [
+        ('10GB 이상', lambda r: r[5] >= 10),
+        ('15GB 이상', lambda r: r[5] >= 15),
+        ('100GB 이상', lambda r: r[5] >= 100),
+        ('평생할인', g.is_life),
+    ]
+    trows = []
+    for label, fn in brackets:
+        cand = next((r for r in rows if fn(r)), None)
+        if not cand:
+            continue
+        trows.append(
+            '<tr>'
+            f'<th>{esc(label)}</th>'
+            f'<td>{plan_link_or_text(cand)}</td>'
+            f'<td>월 {won(cand[10])}원</td>'
+            f'<td>{esc(cand[4])} · {esc(cand[7])}</td>'
+            f'<td>{won(g.total_for(cand, 12))}원</td>'
+            '</tr>')
+    bracket_table = ''
+    if trows:
+        bracket_table = (
+            '<section id="bracket-best"><h2 class="sec-h2">' + esc(name) + ' 대표 데이터 구간 최저가</h2>'
+            '<p class="note">' + esc(name) + ' 요금제 중 10GB·15GB·100GB 이상과 평생할인 구간에서 현재 월 요금이 가장 낮은 요금제입니다. '
+            '같은 가격이면 데이터가 많은 순서이고, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다.</p>'
+            '<div class="tablewrap"><table class="dtable"><thead><tr><th>구간</th><th>최저 요금제</th><th>현재 월 요금</th><th>데이터 · 통화</th><th>12개월 총액</th></tr></thead>'
+            '<tbody>' + ''.join(trows) + '</tbody></table></div></section>')
+
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    topn = len(top)
+    tiles = f"""  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">{esc(name)} 요금제</div><div class="tv">{n:,}개</div><div class="ts">최저 {won(minp)}원~</div></div>
+      <div class="tile"><div class="tl">망 구성</div><div class="tv">{esc(NET_NAMES[main_net])}{'' if len(nets) == 1 else ' 중심'}</div><div class="ts">{esc(nets_short)}</div></div>
+      <div class="tile"><div class="tl">평생요금제</div><div class="tv">{len(lifes):,}개</div><div class="ts">{'최저 ' + won(lifes[0][10]) + '원~' if lifes else '평생할인 표기 없음'}</div></div>
+      <div class="tile"><div class="tl">인터넷 결합 확인</div><div class="tv">{nc:,}개</div><div class="ts">요금제 단위 확인 · {LASTMOD}</div></div>
+    </div>
+  </section>"""
+
+    intro = (
+        f'<p><b>{esc(name)}</b>의 알뜰폰 요금제 <b>{n:,}개</b>를 현재 월 요금이 낮은 순서로 정리했습니다. '
+        f'통신망은 {esc(nets_txt)}이며, 최저 월 요금은 <b>{won(minp)}원</b>({esc(best[3])})입니다. '
+        f'평생할인 요금제는 {len(lifes):,}개, 기간할인 요금제는 {len(promos):,}개이고, '
+        f'요금제 단위로 인터넷 결합이 공식 확인된 요금제는 {nc:,}개입니다.</p>'
+        '<p>표의 <b>현재 월 요금</b>은 통신사가 표시한 할인가(페이백 미반영)이고, <b>12개월 총액</b>은 할인 기간은 현재 월 요금, '
+        '할인 종료 후는 정가로 합산해 확인된 유심비(1회)를 더한 값입니다. 조건을 더 좁혀 보려면 '
+        f'<a href="../../">알뜰픽 메인 앱</a>에서 망·데이터·QoS·가격 조건으로 비교하세요.</p>')
+
+    warn = (
+        f'<div class="box warn"><h3>가입 전 꼭 확인하세요</h3>'
+        f'<p>기간할인 요금제 {len(promos):,}개는 할인 기간이 끝나면 정가로 오릅니다. ‘12개월 총액’은 할인 기간은 현재 월 요금, '
+        f'할인 종료 후 정가, 확인된 유심비(1회)를 포함한 값입니다. '
+        f'유심 무료 혜택 표기 {len(usimfree):,}개 · eSIM 표기 {len(esims):,}개.</p>'
+        f'<p class="small">가격·혜택·결합 조건은 수시로 바뀌므로 가입 전 {esc(name)} 공식 채널에서 최종 조건을 확인하세요. '
+        f'알뜰픽은 통신사·플랫폼과 제휴 관계가 없습니다. 데이터 기준일 {DATADATE}.</p></div>')
+
+    crumbs_ld = [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': f'통신사 {len(CARRIERS)}곳 최저가', 'item': f'{BASE}carriers/'},
+        {'@type': 'ListItem', 'position': 3, 'name': name, 'item': anchor},
+    ]
+    ld = g.jsonld_page(anchor, title, desc, crumbs_ld,
+                       carrier_itemlist(anchor, top, 'top10', f'{name} 알뜰폰 요금제 최저가 TOP {topn}'), qa)
+
+    body = f"""<header class="hd">
+  <div class="hd-in">
+    <a class="logo" href="../../">알뜰픽</a>
+    <span class="hd-meta">{esc(name)} · {n:,}개</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../../">알뜰픽</a><span class="sep" aria-hidden="true">›</span><a href="../">통신사 {len(CARRIERS)}곳</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">{esc(name)}</span></nav>
+  <div class="phead">
+    <span class="kicker">{esc(name)} · 알뜰폰 요금제 최저가</span>
+    <h1>{esc(name)} 알뜰폰 요금제 추천·최저가 비교</h1>
+    <p class="lead">{esc(lead)}</p>
+    <p class="hmeta">{n:,}개 · {won(minp)}원~ · {esc(nets_short)} · {DATADATE} 기준</p>
+    <a class="maincta" href="../../">알뜰픽 메인 앱에서 {esc(name)} 요금제 비교하기 →</a>
+    {xnav_carrier(slug, '../../')}
+  </div>
+
+{tiles}
+
+  <section class="intro" aria-label="요약 설명">
+    {intro}
+  </section>
+
+  {bracket_table}
+
+  <section id="ranking"><h2 class="sec-h2">{esc(name)} 알뜰폰 요금제 최저가 TOP {topn}</h2>
+    <p class="note">{esc(name)} 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {topn}개입니다. 같은 가격이면 데이터가 많은 순서이고, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다.</p>
+    <div class="plist" role="list" aria-label="{esc(name)} 알뜰폰 요금제 최저가순">{cards}</div></section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">{esc(name)} 자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer" aria-label="주의사항">{warn}</section>
+
+  {related_nav('carriers/' + slug, '../../')}
+
+{footer('../../')}
+</main>"""
+    return page(anchor, '../../', title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------------- /carriers/ 허브(45개사 개별 페이지 내부 링크) ----------------
+def build_carriers_hub():
+    cfg = g.PAGE_BY_SLUG['carriers']
+    base_html = g.build_landing_page(cfg)
+
+    # 카드 안 통신사 이름 → 개별 페이지 링크
+    for ci, name in enumerate(CARRIERS):
+        old = f'<span class="car">{esc(name)}</span> · '
+        new = f'<a class="car" href="{SLUG_BY_IDX[ci]}/">{esc(name)}</a> · '
+        assert old in base_html, name
+        base_html = base_html.replace(old, new)
+
+    # 45개사 디렉터리 섹션
+    cidx = sorted(range(len(CARRIERS)), key=lambda c: (-len(CAR_ROWS[c]), CARRIERS[c]))
+    items = []
+    for ci in cidx:
+        rows = CAR_ROWS[ci]
+        dot = NET_CLS[rows[0][1]]
+        items.append(
+            f'<a href="{SLUG_BY_IDX[ci]}/"><b><span class="dot {dot}"></span>{esc(CARRIERS[ci])}</b>'
+            f'<span>{len(rows):,}개 · 최저 {won(rows[0][10])}원~</span></a>')
+    section = (
+        f'<section id="carrier-index"><h2 class="sec-h2">알뜰폰 통신사 {len(CARRIERS)}곳 개별 페이지</h2>'
+        f'<p class="note">통신사 이름을 누르면 해당 통신사의 전체 요금제 수·최저가·망 구성·평생요금제·인터넷 결합 확인 수와 FAQ를 볼 수 있습니다. 요금제가 많은 순서입니다.</p>'
+        '<div class="relgrid" role="list" aria-label="알뜰폰 통신사 45곳 개별 페이지">' + ''.join(items) + '</div></section>\n\n  ')
+    marker = '<section id="carrier-best">'
+    assert marker in base_html
+    base_html = base_html.replace(marker, section + marker, 1)
+    return base_html
+
+
+# =====================================================================
+# 작업 2: 검색 유입용 비교·가이드 SEO 페이지 (/guide/ 5종)
+# =====================================================================
+def guide_shell(gslug, title, desc, keywords, ld, body):
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../' if gslug != 'guide' else '../'
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+def guide_header(gslug, crumb_html, kicker, h1, lead, hmeta, cta_html, prefix):
+    return f"""<header class="hd">
+  <div class="hd-in">
+    <a class="logo" href="{prefix}">알뜰픽</a>
+    <span class="hd-meta">알뜰폰 가이드</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="{prefix}">알뜰픽</a><span class="sep" aria-hidden="true">›</span>{crumb_html}</nav>
+  <div class="phead">
+    <span class="kicker">{kicker}</span>
+    <h1>{h1}</h1>
+    <p class="lead">{lead}</p>
+    <p class="hmeta">{hmeta}</p>
+    {cta_html}
+    {xnav_guide(gslug, prefix)}
+  </div>
+"""
+
+
+def guide_footer(gslug, prefix, extra_sections=''):
+    return f"""
+{extra_sections}
+  {related_nav(gslug, prefix)}
+
+{footer(prefix)}
+</main>"""
+
+
+# ---------- 가이드 1: /guide/ 허브 ----------
+def build_guide_hub():
+    gslug = 'guide'
+    anchor = f'{BASE}guide/'
+    prefix = '../'
+    n_life = len(LIFE_ROWS)
+    n_free = len(g.SUBS['free'][0])
+    min_all = min(r[10] for r in ROWS)
+    title = '알뜰폰 가이드 — 요금제 선택·평생요금제·인터넷 결합·셀프개통 총정리 | 알뜰픽'
+    desc = (f'알뜰폰 요금제 {len(ROWS):,}개·{len(CARRIERS)}개사를 {DATADATE} 기준으로 정리한 가이드. '
+            f'2026년 12월 최저가 총정리, 평생요금제 vs 기간할인 계산법, SK·KT·LG U+ 인터넷 결합, 번호이동·eSIM·유심 셀프개통 체크리스트.')
+    keywords = '알뜰폰 가이드, 알뜰폰 요금제 추천, 알뜰폰 최저가, 알뜰폰 평생요금제, 알뜰폰 인터넷 결합, 알뜰폰 셀프개통, eSIM 개통, 알뜰픽'
+    qa = [
+        ('알뜰폰 요금제를 고를 때 무엇을 먼저 봐야 하나요?',
+         '데이터 사용량 구간(5GB·10GB·15GB·100GB 등)과 통화량을 정하고, 할인 기간이 끝난 뒤 정가와 12개월 총액을 비교하는 것이 먼저입니다. '
+         '같은 조건이면 망(SKT망·KT망·LG U+망), 유심·eSIM 비용, 평생할인 여부를 확인하세요. 알뜰픽 메인 앱에서 조건별로 비교할 수 있습니다.'),
+        ('알뜰픽에는 요금제가 몇 개나 정리되어 있나요?',
+         f'{DATADATE} 기준 알뜰폰 통신사 {len(CARRIERS)}곳의 요금제 {len(ROWS):,}개를 공개 데이터에서 수집·중복 병합했습니다. '
+         f'현재 월 최저 요금은 {won(min_all)}원, 평생할인 요금제는 {n_life:,}개입니다.'),
+        ('평생요금제가 기간할인 요금제보다 항상 유리한가요?',
+         '아닙니다. 평생요금제는 할인 종료 후 정가로 오르지 않는 대신 첫 달 요금이나 데이터·통화 조건이 다를 수 있습니다. '
+         '기간할인 요금제도 12개월·24개월 총액으로 비교하면 더 저렴한 경우가 있으니 [평생요금제 vs 기간할인] 가이드에서 계산법을 확인하세요.'),
+        ('인터넷 결합이나 셀프개통 방법도 알려주나요?',
+         '네. 집 인터넷(SK브로드밴드·KT·LG U+)과 요금제 단위로 공식 확인된 결합 요금제와 할인 조건, 그리고 번호이동·eSIM·유심 셀프개통 준비물과 단계별 체크리스트를 가이드로 정리했습니다.'),
+    ]
+    guide_cards = [
+        ('best-2026-12', '2026년 12월 알뜰폰 최저가 총정리',
+         f'0원·초저가부터 5GB·10GB·15GB·71GB·100GB·180GB 이상, 평생요금제까지 구간별 최저가 요금제를 실제 데이터로 정리했습니다.'),
+        ('lifetime-vs-promo', '알뜰폰 평생요금제 vs 기간할인 요금제 차이·계산법',
+         f'평생요금제 {n_life:,}개와 기간할인 요금제 {len(PROMO_ROWS):,}개의 차이, 12·24·36개월 총액 계산법과 실제 가격 비교 예시.'),
+        ('internet-bundle', 'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
+         f'LG U+ 요금제 단위 확인 {len(COMB["uplus"]["strict"]):,}개 · SKT·SKB {len(COMB["skb"]["strict"]):,}개 · KT 확인 중. 통신사별 할인 금액과 조건 비교.'),
+        ('self-activation', '알뜰폰 번호이동·eSIM·유심 셀프개통 체크리스트',
+         f'개통 전 확인사항, 기존 번호·결합 주의, 준비물과 단계별 체크리스트. eSIM 표기 요금제 {len(ESIM_ROWS):,}개·유심 무료 표기 {len(USIMFREE_ROWS):,}개.'),
+    ]
+    gcards = ''.join(
+        f'<a class="gstep" href="{slug}/" style="text-decoration:none;color:inherit">'
+        f'<h3><span class="sn">{i + 1}</span>{esc(t)}</h3><p>{esc(d)}</p>'
+        f'<p class="small" style="color:var(--brand-dark);font-weight:700">가이드 보기 →</p></a>'
+        for i, (slug, t, d) in enumerate(guide_cards))
+
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': anchor},
+    ], qa, kind='WebPage', extra={
+        '@type': 'ItemList', '@id': f'{anchor}#guides', 'name': '알뜰픽 알뜰폰 가이드 목록', 'numberOfItems': 4,
+        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t, 'url': f'{BASE}guide/{slug}/'}
+                            for i, (slug, t, d) in enumerate(guide_cards)],
+    })
+
+    head = guide_header(
+        gslug,
+        '<span aria-current="page">알뜰폰 가이드</span>',
+        '알뜰폰 가이드 · 비교 총정리',
+        '알뜰폰 가이드 · 비교 총정리',
+        '요금제 선택, 2026년 12월 최저가, 평생요금제와 기간할인의 차이, 인터넷 결합, 번호이동·eSIM·유심 셀프개통까지 한 곳에 정리했습니다.',
+        f'요금제 {len(ROWS):,}개 · 통신사 {len(CARRIERS)}개사 · {DATADATE} 기준',
+        f'<a class="maincta" href="{prefix}">알뜰픽 메인 앱에서 전체 요금제 비교하기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">수집 요금제</div><div class="tv">{len(ROWS):,}개</div><div class="ts">{len(CARRIERS)}개사 · 최저 {won(min_all)}원~</div></div>
+      <div class="tile"><div class="tl">평생할인 요금제</div><div class="tv">{n_life:,}개</div><div class="ts">최저 {won(LIFE_ROWS[0][10])}원~</div></div>
+      <div class="tile"><div class="tl">기간할인 요금제</div><div class="tv">{len(PROMO_ROWS):,}개</div><div class="ts">할인 종료 후 정가 확인</div></div>
+      <div class="tile"><div class="tl">0원 요금제</div><div class="tv">{n_free:,}개</div><div class="ts">조건·유심비 확인</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="가이드 소개">
+    <p><b>알뜰픽 가이드</b>는 알뜰폰 요금제를 고를 때 필요한 비교 기준을 실제 수집 데이터({DATADATE} 기준 {len(ROWS):,}개·{len(CARRIERS)}개사)로 정리한 페이지입니다. 아래 4개 가이드에서 최저가, 평생·기간할인 계산법, 인터넷 결합, 셀프개통을 차례로 확인하세요.</p>
+  </section>
+
+  <section id="guides"><h2 class="sec-h2">알뜰폰 가이드 4편</h2>
+    <div class="gsteps">{gcards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 가이드 2: /guide/best-2026-12/ ----------
+def build_guide_best():
+    gslug = 'guide/best-2026-12'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    y, m = DATADATE.split('-')[0], DATADATE.split('-')[1]
+    ymtxt = f'{y}년 {int(m)}월'
+
+    sections = [
+        ('0원·초저가 요금제', '0원~1,000원', lambda r: r[10] <= 1000, 'free', '월 1,000원 이하 초저가 구간'),
+        ('5GB 이상', '5GB 이상', lambda r: r[5] >= 5, '5gb', '월 5GB 이상'),
+        ('10GB 이상', '10GB 이상', lambda r: r[5] >= 10, '10gb', '월 10GB 이상'),
+        ('15GB 이상', '15GB 이상', lambda r: r[5] >= 15, '15gb', '월 15GB 이상'),
+        ('71GB 이상 (11GB+일2GB)', '71GB 이상', lambda r: r[5] >= 71, '71gb', '월 71GB 이상 고용량'),
+        ('100GB 이상', '100GB 이상', lambda r: r[5] >= 100, '100gb', '월 100GB 이상 대용량'),
+        ('180GB 이상', '180GB 이상', g.PAGE_BY_SLUG['180gb']['filt'], '180gb', '월 180GB 이상'),
+        ('평생요금제', '평생할인', g.is_life, 'lifetime', '할인 기간 없이 평생 같은 월 요금'),
+    ]
+    table_rows = []
+    secs = []
+    for label, short, fn, slug, sub in sections:
+        rows = sorted([r for r in ROWS if fn(r)], key=g.sortkey)
+        if not rows:
+            continue
+        n = len(rows); mn = rows[0][10]; b = rows[0]
+        table_rows.append(
+            f'<tr><th>{esc(label)}</th><td>{n:,}개</td><td>월 {won(mn)}원</td>'
+            f'<td>{esc(CARRIERS[b[0]])} {esc(str(b[3])[:36])}</td>'
+            f'<td><a href="../../{slug}/">보기 →</a></td></tr>')
+        top = rows[:5]
+        cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+        secs.append(
+            f'<section id="best-{slug}"><h2 class="sec-h2">{ymtxt} {esc(label)} 최저가 TOP {len(top)}</h2>'
+            f'<p class="note">{esc(sub)} 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서이고, '
+            f'‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다. 전체 {n:,}개는 '
+            f'<a href="../../{slug}/">{esc(short)} 전체 보기 →</a></p>'
+            f'<div class="plist" role="list" aria-label="{esc(label)} 최저가">{cards}</div></section>')
+
+    b0 = sorted([r for r in ROWS if r[10] <= 1000], key=g.sortkey)[0]
+    b10 = sorted([r for r in ROWS if r[5] >= 10], key=g.sortkey)[0]
+    b100 = sorted([r for r in ROWS if r[5] >= 100], key=g.sortkey)[0]
+    qa = [
+        (f'{ymtxt} 가장 싼 알뜰폰 요금제는?',
+         f'{DATADATE} 기준 수집 요금제 {len(ROWS):,}개 중 가장 싼 요금제는 {CARRIERS[b0[0]]} {b0[3]}({b0[4]}) 월 {won(b0[10])}원입니다. '
+         f'그다음으로 0~1,000원 초저가 요금제가 {len([r for r in ROWS if r[10] <= 1000]):,}개 있습니다. '
+         f'초저가 요금제는 할인 기간·조건·유심비가 요금제마다 다르므로 신청 전 공식 페이지에서 확인하세요.'),
+        (f'10GB 이상 알뜰폰 최저가는?',
+         f'{DATADATE} 기준 월 10GB 이상 요금제 중 가장 싼 요금제는 {CARRIERS[b10[0]]} {b10[3]} 월 {won(b10[10])}원입니다. '
+         f'12개월 총액은 {won(g.total_for(b10, 12))}원입니다. 10GB 이상 요금제는 모두 {len([r for r in ROWS if r[5] >= 10]):,}개입니다.'),
+        (f'100GB 이상 대용량 알뜰폰 최저가는?',
+         f'{DATADATE} 기준 월 100GB 이상 요금제 중 가장 싼 요금제는 {CARRIERS[b100[0]]} {b100[3]} 월 {won(b100[10])}원입니다. '
+         f'12개월 총액은 {won(g.total_for(b100, 12))}원이며, 100GB 이상 요금제는 {len([r for r in ROWS if r[5] >= 100]):,}개입니다.'),
+        ('이 최저가는 언제 기준이고, 바뀌나요?',
+         f'{DATADATE} 04:30 KST 수집 데이터 기준입니다. 알뜰픽은 매일 새벽 요금제 데이터를 갱신하고 이 페이지도 함께 다시 만듭니다. '
+         f'통신사 프로모션에 따라 가격·혜택이 달라질 수 있으니 가입 전 각 통신사 공식 채널에서 최종 조건을 확인하세요.'),
+    ]
+    title = f'{ymtxt} 알뜰폰 최저가 총정리 — 구간별 최저 요금제 비교 | 알뜰픽'
+    desc = (f'{ymtxt} 알뜰폰 최저가 총정리. {DATADATE} 기준 {len(ROWS):,}개 요금제에서 0원·초저가, 5GB·10GB·15GB·71GB·100GB·180GB 이상과 '
+            f'평생요금제까지 구간별 최저 요금제를 정리했습니다.')
+    keywords = f'{ymtxt} 알뜰폰 최저가, 알뜰폰 최저가 총정리, 알뜰폰 요금제 추천, 알뜰폰 10GB, 알뜰폰 15GB, 알뜰폰 100GB, 알뜰폰 평생요금제, 알뜰폰 0원, 알뜰픽'
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': f'{ymtxt} 최저가 총정리', 'item': anchor},
+    ], qa, kind='Article')
+
+    head = guide_header(
+        gslug,
+        f'<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">{ymtxt} 최저가 총정리</span>',
+        f'{ymtxt} · 알뜰폰 최저가 총정리',
+        f'{ymtxt} 알뜰폰 최저가 총정리',
+        f'{DATADATE} 기준 알뜰폰 요금제 {len(ROWS):,}개·{len(CARRIERS)}개사 데이터에서 구간별 가장 싼 요금제를 골랐습니다. 0원·초저가부터 평생요금제까지 한 번에 비교하세요.',
+        f'{len(ROWS):,}개 · {len(CARRIERS)}개사 · {DATADATE} 04:30 KST 기준',
+        f'<a class="maincta" href="../../">알뜰픽 메인 앱에서 내 조건으로 찾기 →</a>', prefix)
+
+    extra = f"""
+  <section class="intro" aria-label="요약 설명">
+    <p><b>{ymtxt} 알뜰폰 최저가</b>를 구간별로 정리했습니다. 각 구간의 ‘최저 월 요금’은 통신사 표시 할인가 기준이고, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다. 할인 기간이 끝나면 오르는 금액도 함께 확인하세요.</p>
+  </section>
+
+  <section id="summary-table"><h2 class="sec-h2">{ymtxt} 구간별 최저가 한눈에 보기</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>구간</th><th>요금제 수</th><th>최저 월 요금</th><th>최저 요금제</th><th>전체</th></tr></thead>
+    <tbody>{''.join(table_rows)}</tbody></table></div>
+    <p class="note">같은 가격이면 데이터가 많은 순서입니다. 구간별 전체 목록은 표의 ‘보기’ 링크에서 확인할 수 있습니다.</p>
+  </section>
+
+  {''.join(secs)}
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">이 페이지 수치는 {DATADATE} 수집 기준이며 통신사 프로모션에 따라 바뀔 수 있습니다. 기간할인 요금제는 할인 종료 후 정가로 오르며, ‘12개월 총액’은 할인 기간은 현재 월 요금, 할인 종료 후 정가, 확인된 유심비(1회)를 포함합니다. 가입 전 각 통신사 공식 채널에서 최종 조건을 확인하세요.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 가이드 3: /guide/lifetime-vs-promo/ ----------
+def build_guide_lifetime():
+    gslug = 'guide/lifetime-vs-promo'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    n_life = len(LIFE_ROWS)
+    n_promo = len(PROMO_ROWS)
+    n_nodisc = len([r for r in ROWS if r[12] <= r[10]])
+    lb = LIFE_ROWS[0]
+
+    # 구간별 평생 vs 기간할인 실제 비교
+    brackets = [
+        ('전체', lambda r: True),
+        ('10GB 이상', lambda r: r[5] >= 10),
+        ('15GB 이상', lambda r: r[5] >= 15),
+        ('100GB 이상', lambda r: r[5] >= 100),
+    ]
+    cmp_rows = []
+    examples = []
+    for label, fn in brackets:
+        life = next((r for r in LIFE_ROWS if fn(r)), None)
+        promo = next((r for r in PROMO_ROWS if fn(r)), None)
+        if life:
+            cmp_rows.append(
+                f'<tr><th>{esc(label)}</th><td><b>평생</b> · {esc(CARRIERS[life[0]])} {plan_link_or_text(life, 34)}</td>'
+                f'<td>월 {won(life[10])}원</td><td>—</td>'
+                f'<td>{won(g.total_for(life, 12))}원</td><td>{won(g.total_for(life, 24))}원</td><td>{won(g.total_for(life, 36))}원</td></tr>')
+        if promo:
+            pm = promo[11]
+            cmp_rows.append(
+                f'<tr><th>{esc(label)}</th><td><b>기간할인</b> · {esc(CARRIERS[promo[0]])} {plan_link_or_text(promo, 34)}</td>'
+                f'<td>월 {won(promo[10])}원</td><td>{pm}개월 후 월 {won(promo[12])}원</td>'
+                f'<td>{won(g.total_for(promo, 12))}원</td><td>{won(g.total_for(promo, 24))}원</td><td>{won(g.total_for(promo, 36))}원</td></tr>')
+        if life and promo:
+            examples.append((label, life, promo))
+
+    ex_paras = []
+    for label, life, promo in examples[:3]:
+        l36 = g.total_for(life, 36); p36 = g.total_for(promo, 36)
+        diff = p36 - l36
+        if diff > 0:
+            verdict = f'36개월 총액은 평생요금제가 {won(diff)}원 저렴합니다'
+        elif diff < 0:
+            verdict = f'36개월 총액은 기간할인 요금제가 {won(-diff)}원 저렴합니다(할인 기간 {promo[11]}개월 기준)'
+        else:
+            verdict = '36개월 총액은 같습니다'
+        ex_paras.append(
+            f'<p><b>{esc(label)} 예시</b> — 평생요금제 {esc(CARRIERS[life[0]])} {esc(str(life[3])[:34])}(월 {won(life[10])}원)은 '
+            f'36개월 총 {won(l36)}원, 기간할인 요금제 {esc(CARRIERS[promo[0]])} {esc(str(promo[3])[:34])}'
+            f'(월 {won(promo[10])}원 → {promo[11]}개월 후 월 {won(promo[12])}원)은 36개월 총 {won(p36)}원으로 '
+            f'계산되어, {verdict}.</p>')
+
+    top_life = LIFE_ROWS[:10]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top_life))
+
+    qa = [
+        ('알뜰폰 평생요금제가 뭔가요?',
+         f'평생요금제(평생할인)는 정해진 할인 기간이 없이 같은 월 요금이 계속 유지되는 표기 기준의 요금제입니다. '
+         f'{DATADATE} 기준 수집 요금제 {len(ROWS):,}개 중 평생할인 요금제는 {n_life:,}개이고, 가장 싼 평생할인 요금제는 '
+         f'{lb[3]} 월 {won(lb[10])}원입니다. 다만 데이터·통화 조건과 유심비는 요금제마다 다르니 확인이 필요합니다.'),
+        ('기간할인 요금제는 언제 오르나요?',
+         f'할인 기간(예: 6·12·24개월)이 끝난 다음 달부터 통신사 정가로 오릅니다. {DATADATE} 기준 기간할인 요금제는 {n_promo:,}개이며, '
+         f'요금제마다 할인 기간과 종료 후 정가가 다릅니다. 알뜰픽 표의 ‘할인 후 정가’와 ‘12개월 총액’을 함께 보세요.'),
+        ('24개월 총액은 어떻게 계산하나요?',
+         'm개월 총액 = 현재 월 요금 × 할인 기간(또는 m) + 할인 종료 후 정가 × (m − 할인 기간) + 확인된 유심비(1회)입니다. '
+         '평생요금제는 할인 종료가 없어 현재 월 요금 × m에 유심비(1회)를 더합니다. 알뜰픽 메인 앱에서 사용 기간을 6·12·18·24·36개월로 바꿔 비교할 수 있습니다.'),
+        ('평생요금제를 고를 때 주의할 점은?',
+         '평생이라는 표기는 해당 요금제의 할인 기간이 없다는 의미이며, 데이터 제공량·통화·부가 혜택과 유심·eSIM 비용은 요금제마다 다릅니다. '
+         '또한 통신사 정책·프로모션은 변경될 수 있으므로 가입 전 약관과 공식 안내에서 ‘평생’ 조건이 유지되는 범위를 확인하세요.'),
+    ]
+    title = '알뜰폰 평생요금제 vs 기간할인 요금제 차이·24개월 총액 계산법 | 알뜰픽'
+    desc = (f'알뜰폰 평생요금제 {n_life:,}개와 기간할인 요금제 {n_promo:,}개의 차이, 12·24·36개월 총액 계산법을 실제 요금제 예시로 비교. '
+            f'{DATADATE} 기준 최저가는 평생 {won(lb[10])}원~.')
+    keywords = '알뜰폰 평생요금제, 평생요금제 차이, 알뜰폰 기간할인, 알뜰폰 24개월 총액, 평생요금제 계산, 알뜰폰 할인 종료, 알뜰요금제, 알뜰픽'
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '평생요금제 vs 기간할인', 'item': anchor},
+    ], qa, kind='Article')
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">평생요금제 vs 기간할인</span>',
+        '평생요금제 vs 기간할인 · 계산법',
+        '알뜰폰 평생요금제 vs 기간할인 요금제 차이·계산법',
+        '평생요금제는 할인 기간 없이 같은 월 요금이 유지되고, 기간할인 요금제는 정해진 기간이 끝나면 정가로 오릅니다. 실제 요금제로 12·24·36개월 총액을 계산해 비교했습니다.',
+        f'평생할인 {n_life:,}개 · 기간할인 {n_promo:,}개 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../lifetime/">평생요금제 최저가 전체 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">평생할인 요금제</div><div class="tv">{n_life:,}개</div><div class="ts">최저 {won(lb[10])}원~</div></div>
+      <div class="tile"><div class="tl">기간할인 요금제</div><div class="tv">{n_promo:,}개</div><div class="ts">할인 종료 후 정가로 인상</div></div>
+      <div class="tile"><div class="tl">할인 없는 요금제</div><div class="tv">{n_nodisc:,}개</div><div class="ts">현재 월 요금 = 정가</div></div>
+      <div class="tile"><div class="tl">기준일</div><div class="tv">{DATADATE}</div><div class="ts">수집·중복 병합 기준</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="핵심 차이">
+    <p><b>평생요금제</b>는 할인 기간이 없어 현재 월 요금이 계속 유지되는 표기 기준의 요금제입니다({n_life:,}개). <b>기간할인 요금제</b>는 6·12·24개월 등 할인 기간이 지나면 정가로 올라갑니다({n_promo:,}개). 겉으로 보이는 현재 월 요금만 비교하면 기간할인 요금제가 싸 보일 수 있으므로, 실제 쓸 기간의 총액으로 비교해야 합니다.</p>
+    <p><b>총액 계산법</b> — m개월 총액 = 현재 월 요금 × 할인 기간(또는 m) + 할인 종료 후 정가 × (m − 할인 기간) + 확인된 유심비(1회). 평생요금제는 할인 종료가 없어 현재 월 요금 × m + 유심비(1회)입니다. 알뜰픽 표의 ‘12개월 총액’도 같은 방식으로 계산합니다.</p>
+  </section>
+
+  <section id="compare-table"><h2 class="sec-h2">평생요금제 vs 기간할인 실제 비교</h2>
+    <p class="note">구간별로 평생할인 요금제와 기간할인 요금제에서 각각 현재 월 요금이 가장 낮은 요금제 1개씩을 골라 12·24·36개월 총액을 계산했습니다. 할인 기간·정가·유심비가 요금제마다 다르므로 표를 함께 확인하세요.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>구간</th><th>요금제</th><th>현재 월 요금</th><th>할인 종료 후</th><th>12개월 총액</th><th>24개월 총액</th><th>36개월 총액</th></tr></thead>
+    <tbody>{''.join(cmp_rows)}</tbody></table></div>
+    <div class="box"><h3>계산 예시</h3>{''.join(ex_paras)}</div>
+  </section>
+
+  <section id="life-top"><h2 class="sec-h2">평생요금제 최저가 TOP {len(top_life)}</h2>
+    <p class="note">평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서로 {len(top_life)}개입니다. 같은 가격이면 데이터가 많은 순서이고, 전체 목록은 <a href="../../lifetime/">평생요금제 전체 보기 →</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="평생요금제 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">‘평생’ 표기는 수집 시점의 요금제 표기 기준이며, 데이터·통화·부가 혜택과 유심·eSIM 비용은 요금제마다 다릅니다. 통신사 정책과 프로모션은 변경될 수 있으므로 가입 전 공식 약관과 안내에서 최종 조건을 확인하세요. 데이터 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 가이드 4: /guide/internet-bundle/ ----------
+def build_guide_bundle():
+    gslug = 'guide/internet-bundle'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    nU = len(COMB['uplus']['strict']); nS = len(COMB['skb']['strict']); nK = len(COMB['kt']['strict'])
+    carU = len({x['r'][0] for x in COMB['uplus']['strict']})
+    carS = len({x['r'][0] for x in COMB['skb']['strict']})
+    minU = COMB['uplus']['strict'][0]['r'][10] if nU else 0
+    minS = COMB['skb']['strict'][0]['r'][10] if nS else 0
+    ci = g.COMBINE_INFO
+
+    qa = [
+        ('알뜰폰도 집 인터넷과 결합할 수 있나요?',
+         '통신 3사 모두 알뜰폰 인터넷 결합 상품이 있습니다. SK브로드밴드는 SKT망 알뜰폰 9개사와 알뜰한 결합, KT는 KT망 제휴 22개사와 인터넷–MVNO 이동전화 결합, '
+         'LG U+는 제휴 알뜰폰 후불 요금제와 참 쉬운 가족 결합을 제공합니다. 할인은 알뜰폰 요금이 아니라 인터넷 요금에서 빠집니다.'),
+        ('인터넷 통신사별 할인 금액은 얼마인가요?',
+         f'SK브로드밴드: {ci["skb"]["discount"]}. KT: {ci["kt"]["discount"]}. LG U+: {ci["uplus"]["discount"]}.'),
+        ('요금제 단위로 결합 가능한 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATAMATE_TXT()} 기준 LG U+ 요금제 단위 확인 {nU:,}개({carU}개사), SKT·SKB 확인 {nS:,}개({carS}개사), KT는 요금제 단위 확인 중(0건)입니다. '
+         'LG U+는 공식 최소 데이터 스펙(LTE 11GB+·매일 5GB / 5G 9GB+)을 충족한 요금제만 기본 목록에 담았습니다.'),
+        ('결합은 어떻게 신청하나요?',
+         'SK브로드밴드는 신규 가입 상담 또는 고객센터(106), KT는 해당 알뜰폰 사업자 고객센터(KT 인터넷 개통 익월 말까지), '
+         'LG U+는 고객센터(101) 또는 U+one 앱에서 신청합니다. 신청 전 내 알뜰폰 요금제가 실제 결합 대상인지 사업자에 확인하세요.'),
+    ]
+    table = (
+        '<div class="tablewrap"><table class="dtable"><thead><tr><th>구분</th><th>SKT·SKB</th><th>LG U+</th><th>KT</th></tr></thead><tbody>'
+        '<tr><th>상품명</th><td>알뜰한 결합</td><td>참 쉬운 가족 결합</td><td>인터넷–MVNO 이동전화 결합</td></tr>'
+        '<tr><th>대상 알뜰폰</th><td>SKT망 9개사</td><td>제휴 34개 법인 후불 요금제</td><td>KT망 제휴 22개사</td></tr>'
+        '<tr><th>인터넷 요금 할인(3년)</th><td>100M 4,400 · 500M 11,000 · 1G 13,200원<br>B tv +1,100원</td>'
+        '<td>100/200M 5,500 · 500M 9,900 · 1G 13,200원<br>U+ 휴대폰 결합 시 +440원</td>'
+        '<td>슬림 3,300 · 슬림플러스 9,350<br>베이직·에센스 등 11,000 · 슈퍼프리미엄 16,500원</td></tr>'
+        '<tr><th>신청 조건</th><td>1년 이상 신규·재약정 · 동일 개인 명의</td><td>U+ 인터넷 100M 이상 · 본인/가족 알뜰폰</td>'
+        '<td>인터넷 신규 가입 후 익월 말까지 · 1회선</td></tr>'
+        '<tr><th>최소 데이터 스펙</th><td>공식 기준 없음</td><td>LTE 11GB+·매일 5GB / 5G 9GB+</td><td>공식 기준 없음(요금제별 확인 필요)</td></tr>'
+        f'<tr><th>요금제 단위 확인</th><td>{nS:,}개</td><td>{nU:,}개</td><td>확인 중(0건)</td></tr>'
+        '</tbody></table></div>')
+
+    ispcards = (
+        '<div class="ispcards">'
+        f'<a class="ispcard" href="../../combine/skb/"><span class="ih"><span class="dot skt"></span>SKT · SKB</span>'
+        f'<span class="iprog">SK브로드밴드 알뜰한 결합</span><span class="inum">요금제 단위 확인 {nS:,}개</span>'
+        f'<span class="idesc">SKT망 9개사 공식 · 인터넷 요금 월 최대 13,200원 할인 · 최저 월 {won(minS) if nS else 0}원~</span>'
+        '<span class="igo">자세히 보기 →</span></a>'
+        f'<a class="ispcard" href="../../combine/uplus/"><span class="ih"><span class="dot lgu"></span>LG U+</span>'
+        f'<span class="iprog">LG U+ 참 쉬운 가족 결합</span><span class="inum">요금제 단위 확인 {nU:,}개</span>'
+        f'<span class="idesc">제휴 34개 법인 · 인터넷 요금 월 최대 13,200원 할인 · 공식 스펙 LTE 11GB+·매일 5GB / 5G 9GB+ · 최저 월 {won(minU) if nU else 0}원~</span>'
+        '<span class="igo">자세히 보기 →</span></a>'
+        '<a class="ispcard" href="../../combine/kt/"><span class="ih"><span class="dot kt"></span>KT</span>'
+        '<span class="iprog">KT 인터넷–MVNO 이동전화 결합</span><span class="inum">요금제 단위 확인 중</span>'
+        '<span class="idesc">KT망 제휴 22개사 · 인터넷 요금 월 최대 16,500원 할인 · 신규 가입 후 익월 말까지·1회선</span>'
+        '<span class="igo">자세히 보기 →</span></a>'
+        '</div>')
+
+    def top_block(key, recs, title):
+        if not recs:
+            return ''
+        top = recs[:5]
+        cards = ''.join(g.card_html(r, i + 1, {'badge_fn': None}) for i, r in enumerate(top))
+        link = f'../../combine/{key}/'
+        return (f'<section id="top-{key}"><h2 class="sec-h2">{esc(title)} TOP {len(top)}</h2>'
+                f'<p class="note">요금제 단위로 공식 확인된 요금제 {len(recs):,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. '
+                f'전체 목록은 <a href="{link}">인터넷 결합 상세 페이지 →</a>에서 확인하세요.</p>'
+                f'<div class="plist" role="list" aria-label="{esc(title)}">{cards}</div></section>')
+
+    top_u = top_block('uplus', [x['r'] for x in COMB['uplus']['strict']], 'LG U+ 인터넷 결합 확인 요금제')
+    top_s = top_block('skb', [x['r'] for x in COMB['skb']['strict']], 'SKT·SKB 인터넷 결합 확인 요금제')
+
+    title = 'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드 — 할인·조건 총정리 | 알뜰픽'
+    desc = (f'SK브로드밴드·KT·LG U+ 인터넷과 요금제 단위로 공식 확인된 알뜰폰 결합 요금제를 비교. '
+            f'LG U+ {nU:,}개·SKT·SKB {nS:,}개 확인, KT는 요금제 단위 확인 중. 인터넷 요금 할인 금액과 조건 정리.')
+    keywords = '알뜰폰 인터넷 결합, SK브로드밴드 알뜰한 결합, LG U+ 참 쉬운 가족 결합, KT 인터넷 결합 알뜰폰, 알뜰폰 결합 요금제, 인터넷 결합 할인, 알뜰픽'
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '인터넷 결합 가이드', 'item': anchor},
+    ], qa, kind='Article')
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">인터넷 결합 가이드</span>',
+        '알뜰폰 인터넷 결합 · 공식 확인 기준',
+        'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
+        '집 인터넷이 SK브로드밴드·KT·LG U+ 중 어디든, 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제와 통신사별 인터넷 요금 할인·신청 조건을 비교했습니다.',
+        f'LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 확인 중 · {LASTMOD} 기준',
+        f'<a class="maincta" href="../../combine/">인터넷 결합 요금제 전체 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="집 인터넷별 결합 요금제">
+    {ispcards}
+  </section>
+
+  <section class="intro" aria-label="결합 구조">
+    <p><b>알뜰폰 인터넷 결합</b>은 할인이 알뜰폰 요금이 아니라 집 인터넷 요금에서 빠지는 구조입니다. 통신사마다 제휴 알뜰폰 사업자, 최소 데이터 스펙, 신청 기한·명의 조건이 다르며, 같은 사업자라도 요금제별 결합 대상이 다릅니다. 알뜰픽은 요금제 안내에 결합 혜택이 표기되고 공식 스펙을 충족한 요금제만 ‘요금제 단위 확인’으로 기본 노출합니다.</p>
+  </section>
+
+  <section class="rules" aria-label="통신사별 결합 조건 비교">
+    <h2 class="sec-h2">SKT·SKB · LG U+ · KT 인터넷 결합 한눈에 비교</h2>
+    <div class="box">
+      {table}
+      <p class="small">각 통신사 공식 안내(확인일 {LASTMOD}) 기준. 약정 기간·가입 시점·명의 조건이 다르며, 최종 결합 조건은 가입 전 각 통신사 공식 페이지에서 확인하세요.</p>
+    </div>
+  </section>
+
+  {top_u}
+  {top_s}
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>결합 가능 여부를 이렇게 구분했습니다</h3>
+      <p class="small">‘요금제 단위 확인’은 해당 알뜰폰 요금제 안내에 인터넷 결합 혜택이 표기되고(예: 알닷 알뜰폰+인터넷/IPTV 결합 요금제, SK브로드밴드 인터넷 결합 할인), LG U+는 공식 최소 데이터 스펙까지 충족한 경우만 기본 목록에 담았습니다. 사업자 이름만 공식 제휴사인 요금제는 ‘요금제 단위 확인 필요’로 따로 구분하며, 초저가·특화 요금제를 일괄 ‘결합 가능’으로 표시하지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+def DATAMATE_TXT():
+    return DATADATE
+
+
+# ---------- 가이드 5: /guide/self-activation/ ----------
+def build_guide_activation():
+    gslug = 'guide/self-activation'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    n_esim = len(ESIM_ROWS)
+    n_usim = len(USIMFREE_ROWS)
+    n_free = len(g.SUBS['free'][0])
+
+    steps = [
+        ('요금제와 망 고르기',
+         f'알뜰픽에서 데이터 구간·통화·기간별 총액을 비교해 요금제를 고릅니다. SKT망·KT망·LG U+망 중 내 지역과 기기에서 잘 터지는 망인지도 확인하세요. '
+         f'{DATADATE} 기준 수집 요금제는 {len(ROWS):,}개, 그중 eSIM 표기 {n_esim:,}개·유심 무료 표기 {n_usim:,}개입니다.'),
+        ('기존 통신사 조건 확인하기',
+         '번호이동 전 기존 통신사 앱이나 고객센터(114)에서 약정 기간, 할인반환금·위약금, 단말기 할부금, 결합상품(인터넷·TV·가족결합) 가입 여부를 확인합니다. '
+         '할부금은 번호이동 후에도 남을 수 있고, 결합상품은 해지되거나 할인이 바뀔 수 있습니다.'),
+        ('유심·eSIM 준비하기',
+         f'일반 유심·NFC 유심은 요금제마다 무료 여부가 다르며, 유심 무료 혜택 표기 요금제는 {n_usim:,}개입니다. eSIM은 기기가 지원해야 하고, '
+         f'통신사·요금제별로 발급 가능 여부가 다르므로 신청 화면에서 확인하세요(eSIM 표기 요금제 {n_esim:,}개).'),
+        ('셀프개통 진행하기',
+         '통신사 공식몰·공식 앱의 셀프개통 메뉴에서 본인인증(신분증·명의 확인), 번호이동 동의, 유심 등록·eSIM 프로파일 다운로드 순서로 진행합니다. '
+         '번호이동은 기존 통신사가 이용 중인 시간과 신청 시간에 따라 제한될 수 있으니 안내 문구를 확인하세요.'),
+        ('개통 후 확인하기',
+         '전화·문자·데이터가 정상인지 확인하고, 기존 자동납부·결제수단을 정리합니다. 인터넷·TV 결합을 유지하려면 새 요금제가 결합 대상인지 미리 사업자와 통신사에 확인해 두세요.'),
+    ]
+    step_html = ''.join(
+        f'<div class="gstep"><h3><span class="sn">{i + 1}</span>{esc(t)}</h3><p>{esc(d)}</p></div>'
+        for i, (t, d) in enumerate(steps))
+
+    qa = [
+        ('알뜰폰 셀프개통에 필요한 것은?',
+         '본인 명의 신분증, 본인인증이 가능한 휴대폰, 결제수단, 개통할 유심(또는 eSIM 지원 기기)이 필요합니다. '
+         '번호이동이면 기존 통신사의 약정·할부·결합 여부도 먼저 확인하세요. 통신사·요금제별로 요구 서류나 절차가 다를 수 있습니다.'),
+        ('번호이동하면 기존 할인·결합이 어떻게 되나요?',
+         '기존 통신사의 가족결합·인터넷/TV 결합·제휴카드 할인 등은 번호이동과 함께 해지되거나 조건이 바뀔 수 있습니다. '
+         '할인반환금·위약금이 나올 수 있으므로 개통 전에 기존 통신사 고객센터(114)와 집 인터넷 통신사에서 확인하세요.'),
+        ('eSIM과 유심 중 무엇이 좋나요?',
+         'eSIM은 유심 칩을 산 후 끼우지 않고 프로파일을 내려받아 개통하며 기기 호환과 통신사·요금제 지원 여부가 필요합니다. '
+         '유심은 기기를 바꿔가며 쓸 때 옮기기 쉽지만 분실·훼손 시 재발급 비용이 들 수 있습니다. 요금제별 eSIM 비용·유심비를 비교하세요.'),
+        ('셀프개통이 안 되면 어떻게 하나요?',
+         '본인인증 실패, 유심 미등록, 기존 통신사 해지 지연, 번호이동 가능 시간 제한 등 원인이 다양합니다. '
+         '먼저 신청 화면의 안내 문구를 확인하고, 해결되지 않으면 해당 알뜰폰 사업자 고객센터에 문의하세요. 알뜰픽은 개통을 대행하지 않습니다.'),
+    ]
+    title = '알뜰폰 번호이동·eSIM·유심 셀프개통 체크리스트 (2026년 12월) | 알뜰픽'
+    desc = (f'알뜰폰 번호이동·eSIM·유심 셀프개통 전 확인사항과 단계별 체크리스트. 기존 약정·할부·결합 주의, 준비물, '
+            f'eSIM 표기 요금제 {n_esim:,}개·유심 무료 표기 {n_usim:,}개 ({DATADATE} 기준).')
+    keywords = '알뜰폰 셀프개통, 알뜰폰 번호이동, 알뜰폰 eSIM, 알뜰폰 유심, 유심 셀프개통, eSIM 개통 방법, 번호이동 주의사항, 알뜰픽'
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '셀프개통 체크리스트', 'item': anchor},
+    ], qa, kind='Article')
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">셀프개통 체크리스트</span>',
+        '셀프개통 · 번호이동·eSIM·유심',
+        '알뜰폰 번호이동·eSIM·유심 셀프개통 체크리스트',
+        '알뜰폰 셀프개통 전에 확인할 기존 약정·할부·결합 조건과 준비물, 유심·eSIM 차이, 단계별 체크리스트를 정리했습니다.',
+        f'eSIM 표기 요금제 {n_esim:,}개 · 유심 무료 표기 {n_usim:,}개 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../esim/">eSIM 알뜰폰 요금제 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">eSIM 표기 요금제</div><div class="tv">{n_esim:,}개</div><div class="ts">요금제명 기준</div></div>
+      <div class="tile"><div class="tl">유심 무료 표기</div><div class="tv">{n_usim:,}개</div><div class="ts">유심비 0원·혜택 포함</div></div>
+      <div class="tile"><div class="tl">0원 요금제</div><div class="tv">{n_free:,}개</div><div class="ts">조건·유심비 확인</div></div>
+      <div class="tile"><div class="tl">기준일</div><div class="tv">{DATADATE}</div><div class="ts">수집·중복 병합 기준</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="개통 전 핵심">
+    <p><b>셀프개통</b>은 통신사 공식몰·공식 앱에서 직접 본인인증과 번호이동(또는 신규가입)을 진행하는 방식입니다. 요금제를 고른 뒤에는 기존 통신사의 약정·할부금·결합상품 여부를 먼저 확인하고, 유심(일반·NFC) 또는 eSIM 지원 여부를 확인한 다음 신청하세요.</p>
+  </section>
+
+  <section id="prepare"><h2 class="sec-h2">개통 전 준비물</h2>
+    <div class="box gold"><h3>이것을 준비하세요</h3>
+      <ul class="chk">
+        <li>본인 명의 신분증과 본인인증이 가능한 휴대폰</li>
+        <li>기존 통신사 앱·고객센터(114)에서 확인한 약정 기간·할인반환금·할부금·결합상품 내역</li>
+        <li>개통할 유심(일반/NFC) 또는 eSIM 지원 기기 — 기기 호환·통신사 지원 여부 확인</li>
+        <li>요금 결제 수단과 번호이동 시 필요한 기존 통신사 인증 정보</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="steps"><h2 class="sec-h2">단계별 셀프개통 체크리스트</h2>
+    <div class="gsteps">{step_html}</div>
+  </section>
+
+  <section id="compare"><h2 class="sec-h2">번호이동 · 기기변경 · 신규가입 차이</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>구분</th><th>번호이동</th><th>기기변경</th><th>신규가입</th></tr></thead><tbody>
+      <tr><th>번호</th><td>기존 번호 유지</td><td>기존 번호 유지(같은 통신사)</td><td>새 번호 발급</td></tr>
+      <tr><th>기존 약정·결합</th><td>해지·조건 변경 가능 → 위약금·할인반환금 확인</td><td>유지(요금제 변경 시 결합 조건 확인)</td><td>기존 회선과 별개</td></tr>
+      <tr><th>주로 쓰는 경우</th><td>통신사·요금제를 바꿀 때</td><td>같은 통신사에서 요금제만 바꿀 때</td><td>회선을 추가할 때</td></tr>
+    </tbody></table></div>
+    <p class="note">통신사·요금제마다 명칭과 처리 방식이 다를 수 있으니 신청 화면의 안내를 기준으로 확인하세요.</p>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>개통 전 꼭 확인하세요</h3>
+      <p class="small">이 페이지는 일반적인 셀프개통 절차와 확인사항을 정리한 안내이며, 통신사·요금제별 세부 조건은 다를 수 있습니다. 위약금·할인반환금·결합 해지 조건은 반드시 기존 통신사와 집 인터넷 통신사에서 확인하세요. 알뜰픽은 통신사를 대행하거나 제휴 관계가 없습니다. 수치 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# =====================================================================
+# sitemap.xml — 기존 URL 100% 보존 + 신규 URL 전수 반영
+# =====================================================================
+def update_sitemap(extra_locs):
+    sm = ROOT / 'sitemap.xml'
+    old = sm.read_text(encoding='utf-8') if sm.exists() else ''
+    locs = re.findall(r'<loc>(.*?)</loc>', old)
+    ordered, seen = [], set()
+    for loc in locs:
+        if loc not in seen:
+            ordered.append(loc); seen.add(loc)
+    for loc in extra_locs:
+        if loc not in seen:
+            ordered.append(loc); seen.add(loc)
+    # 홈 → 인터넷 결합 → 통신사 → 가이드 → 나머지 순으로 정렬(기존 순서 최대한 유지)
+    head_order = [BASE, f'{BASE}combine/', f'{BASE}combine/uplus/', f'{BASE}combine/skb/', f'{BASE}combine/kt/',
+                  f'{BASE}carriers/', f'{BASE}guide/']
+    head = [u for u in head_order if u in seen]
+    carrier_detail = [u for u in ordered if u.startswith(f'{BASE}carriers/') and u != f'{BASE}carriers/']
+    guide_detail = [u for u in ordered if u.startswith(f'{BASE}guide/') and u != f'{BASE}guide/']
+    mid = [u for u in ordered if u not in head and u not in carrier_detail and u not in guide_detail]
+    final = head + [u for u in mid if not u.startswith(f'{BASE}carriers/')] + carrier_detail + guide_detail
+    # 위 mid에 carriers/guide 이외 기존 페이지(skt 등)가 원래 순서대로 들어가고, carriers·guide 상세는 뒤에 모인다
+    body = []
+    for loc in final:
+        if loc == BASE:
+            pr, cf = '1.0', 'daily'
+        elif loc.rstrip('/').endswith('/combine'):
+            pr, cf = '0.9', 'daily'
+        elif loc.rstrip('/').endswith('/guide'):
+            pr, cf = '0.9', 'weekly'
+        elif loc.rstrip('/').endswith('/carriers'):
+            pr, cf = '0.9', 'daily'
+        elif loc.startswith(f'{BASE}carriers/') or loc.startswith(f'{BASE}guide/'):
+            pr, cf = '0.7', 'weekly'
+        elif '/combine/' in loc:
+            pr, cf = '0.8', 'daily'
+        else:
+            pr, cf = '0.8', 'daily'
+        body.append(f'  <url>\n    <loc>{loc}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n    <changefreq>{cf}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n')
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(body) + '</urlset>\n'
+    sm.write_text(xml, encoding='utf-8')
+    return final
+
+
+# =====================================================================
+# 검증
+# =====================================================================
+FORBIDDEN = ['pyungyo', '평생요금제닷컴', 'CC BY', '.share-btn', 'data-share']
+GA_IDS = ['G-CRRJ5RSWRH', 'G-7VG4YD7SJX']
+
+
+def validate(files):
+    problems = []
+    for fp in files:
+        t = fp.read_text(encoding='utf-8')
+        rel = str(fp.relative_to(ROOT))
+        for gid in GA_IDS:
+            if gid not in t:
+                problems.append((rel, f'GA4 missing {gid}'))
+        if 'abacus.jasoncameron.dev' not in t or "p.get('noview') === '1'" not in t:
+            problems.append((rel, 'Abacus/noview exclusion missing'))
+        for k in FORBIDDEN:
+            if k in t:
+                problems.append((rel, f'forbidden {k}'))
+        if t.count('<html') != 1 or not t.rstrip().endswith('</html>'):
+            problems.append((rel, 'html structure'))
+        if rel == 'index.html':
+            continue  # 메인 앱은 자체 JSON-LD 구조(WebApplication)를 유지한다
+        # JSON-LD parse
+        m = re.search(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)
+        if not m:
+            problems.append((rel, 'JSON-LD missing'))
+        else:
+            try:
+                ld = json.loads(m.group(1))
+                types = {n.get('@type') for n in ld.get('@graph', [])}
+                if 'BreadcrumbList' not in types or 'FAQPage' not in types:
+                    problems.append((rel, f'JSON-LD graph types {types}'))
+            except Exception as e:
+                problems.append((rel, f'JSON-LD parse error: {e}'))
+        if '<link rel="canonical"' not in t or 'og:image' not in t or 'summary_large_image' not in t:
+            problems.append((rel, 'meta missing'))
+    return problems
+
+
+def main():
+    written = []
+    # 1) 통신사 개별 페이지 45
+    carrier_urls = []
+    for ci in range(len(CARRIERS)):
+        slug = SLUG_BY_IDX[ci]
+        out = build_carrier_page(ci)
+        fp = ROOT / 'carriers' / slug / 'index.html'
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(out, encoding='utf-8')
+        written.append(fp)
+        carrier_urls.append(f'{BASE}carriers/{slug}/')
+    print(f'carrier pages: {len(carrier_urls)}')
+
+    # 2) 통신사 허브
+    hub = build_carriers_hub()
+    hub_fp = ROOT / 'carriers' / 'index.html'
+    hub_fp.write_text(hub, encoding='utf-8')
+    written.append(hub_fp)
+    for slug in SLUG_BY_IDX:
+        assert f'href="{slug}/"' in hub, f'hub link missing {slug}'
+
+    # 3) 가이드 5종
+    guides = [
+        ('guide', build_guide_hub),
+        ('guide/best-2026-12', build_guide_best),
+        ('guide/lifetime-vs-promo', build_guide_lifetime),
+        ('guide/internet-bundle', build_guide_bundle),
+        ('guide/self-activation', build_guide_activation),
+    ]
+    guide_urls = []
+    for gslug, fn in guides:
+        out = fn()
+        fp = ROOT / gslug / 'index.html'
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(out, encoding='utf-8')
+        written.append(fp)
+        guide_urls.append(f'{BASE}{gslug}/')
+    print(f'guide pages: {len(guide_urls)}')
+
+    # 4) sitemap
+    final = update_sitemap(carrier_urls + guide_urls)
+    # XML 파싱 검증
+    tree = ET.parse(ROOT / 'sitemap.xml')
+    ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+    xml_locs = [e.text for e in tree.getroot().findall('sm:url/sm:loc', ns)]
+    assert xml_locs == final and len(xml_locs) == len(set(xml_locs))
+    for u in carrier_urls + guide_urls + [f'{BASE}carriers/']:
+        assert u in xml_locs, u
+    print(f'sitemap urls: {len(xml_locs)}')
+
+    # 5) 검증(신규 페이지 + 허브 + index.html)
+    files = written + [ROOT / 'index.html']
+    problems = validate(files)
+    if problems:
+        for p in problems[:40]:
+            print('PROBLEM', p)
+        raise SystemExit(1)
+    print('validation: OK — GA4 2종·Abacus·금지어·JSON-LD·canonical/OG 누락 0건')
+
+
+if __name__ == '__main__':
+    main()
