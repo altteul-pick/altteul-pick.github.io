@@ -173,7 +173,7 @@ def footer(prefix):
 def plan_link_or_text(r, cap=46):
     nm = str(r[3])
     disp = nm if len(nm) <= cap else nm[:cap - 1].rstrip() + '…'
-    return f'<a href="{esc(g.primary_link(r))}" target="_blank" rel="noopener noreferrer">{esc(disp)}</a>'
+    return f'<a href="{esc(g.primary_link(r))}" target="_blank" rel="noopener noreferrer" data-ap-clk="apply">{esc(disp)}</a>'
 
 
 def carrier_itemlist(anchor, rows, list_id='top10', title='최저가 TOP'):
@@ -395,6 +395,8 @@ def build_carrier_page(ci):
 
   <section class="disclaimer" aria-label="주의사항">{warn}</section>
 
+  {g.xcta_block('../../')}
+
   {related_nav('carriers/' + slug, '../../')}
 
 {footer('../../')}
@@ -466,6 +468,7 @@ def guide_header(gslug, crumb_html, kicker, h1, lead, hmeta, cta_html, prefix):
 def guide_footer(gslug, prefix, extra_sections=''):
     return f"""
 {extra_sections}
+  {g.xcta_block(prefix, gslug)}
   {related_nav(gslug, prefix)}
 
 {footer(prefix)}
@@ -529,7 +532,7 @@ def build_guide_hub():
         '알뜰폰 가이드 · 비교 총정리',
         '요금제 선택, 2026년 12월 최저가, 평생요금제와 기간할인의 차이, 인터넷 결합, 번호이동·eSIM·유심 셀프개통까지 한 곳에 정리했습니다.',
         f'요금제 {len(ROWS):,}개 · 통신사 {len(CARRIERS)}개사 · {DATADATE} 기준',
-        f'<a class="maincta" href="{prefix}">알뜰픽 메인 앱에서 전체 요금제 비교하기 →</a>', prefix)
+        f'<a class="maincta" href="{prefix}" data-ap-clk="guide">알뜰픽 메인 앱에서 전체 요금제 비교하기 →</a>', prefix)
 
     extra = f"""
   <section class="summary" aria-label="요약 수치">
@@ -631,7 +634,7 @@ def build_guide_best():
         f'{ymtxt} 알뜰폰 최저가 총정리',
         f'{DATADATE} 기준 알뜰폰 요금제 {len(ROWS):,}개·{len(CARRIERS)}개사 데이터에서 구간별 가장 싼 요금제를 골랐습니다. 0원·초저가부터 평생요금제까지 한 번에 비교하세요.',
         f'{len(ROWS):,}개 · {len(CARRIERS)}개사 · {DATADATE} 04:30 KST 기준',
-        f'<a class="maincta" href="../../">알뜰픽 메인 앱에서 내 조건으로 찾기 →</a>', prefix)
+        f'<a class="maincta" href="../../" data-ap-clk="guide">알뜰픽 메인 앱에서 내 조건으로 찾기 →</a>', prefix)
 
     extra = f"""
   <section class="intro" aria-label="요약 설명">
@@ -748,7 +751,7 @@ def build_guide_lifetime():
         '알뜰폰 평생요금제 vs 기간할인 요금제 차이·계산법',
         '평생요금제는 할인 기간 없이 같은 월 요금이 유지되고, 기간할인 요금제는 정해진 기간이 끝나면 정가로 오릅니다. 실제 요금제로 12·24·36개월 총액을 계산해 비교했습니다.',
         f'평생할인 {n_life:,}개 · 기간할인 {n_promo:,}개 · {DATADATE} 기준',
-        f'<a class="maincta" href="../../lifetime/">평생요금제 최저가 전체 보기 →</a>', prefix)
+        f'<a class="maincta" href="../../lifetime/" data-ap-clk="guide">평생요금제 최저가 전체 보기 →</a>', prefix)
 
     extra = f"""
   <section class="summary" aria-label="요약 수치">
@@ -877,7 +880,7 @@ def build_guide_bundle():
         'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
         '집 인터넷이 SK브로드밴드·KT·LG U+ 중 어디든, 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제와 통신사별 인터넷 요금 할인·신청 조건을 비교했습니다.',
         f'LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 확인 중 · {LASTMOD} 기준',
-        f'<a class="maincta" href="../../combine/">인터넷 결합 요금제 전체 보기 →</a>', prefix)
+        f'<a class="maincta" href="../../combine/" data-ap-clk="combine">인터넷 결합 요금제 전체 보기 →</a>', prefix)
 
     extra = f"""
   <section class="summary" aria-label="집 인터넷별 결합 요금제">
@@ -978,7 +981,7 @@ def build_guide_activation():
         '알뜰폰 번호이동·eSIM·유심 셀프개통 체크리스트',
         '알뜰폰 셀프개통 전에 확인할 기존 약정·할부·결합 조건과 준비물, 유심·eSIM 차이, 단계별 체크리스트를 정리했습니다.',
         f'eSIM 표기 요금제 {n_esim:,}개 · 유심 무료 표기 {n_usim:,}개 · {DATADATE} 기준',
-        f'<a class="maincta" href="../../esim/">eSIM 알뜰폰 요금제 보기 →</a>', prefix)
+        f'<a class="maincta" href="../../esim/" data-ap-clk="guide">eSIM 알뜰폰 요금제 보기 →</a>', prefix)
 
     extra = f"""
   <section class="summary" aria-label="요약 수치">
@@ -1095,6 +1098,10 @@ def validate(files):
                 problems.append((rel, f'GA4 missing {gid}'))
         if 'abacus.jasoncameron.dev' not in t or "p.get('noview') === '1'" not in t:
             problems.append((rel, 'Abacus/noview exclusion missing'))
+        if 'apTrackClick' not in t or 'clk-' not in t:
+            problems.append((rel, 'click tracking missing'))
+        if rel != 'index.html' and 'data-ap-clk' not in t:
+            problems.append((rel, 'internal CTA click attribute missing'))
         for k in FORBIDDEN:
             if k in t:
                 problems.append((rel, f'forbidden {k}'))

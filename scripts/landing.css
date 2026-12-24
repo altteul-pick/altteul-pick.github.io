@@ -180,3 +180,10 @@ footer b{color:var(--text)}
 .gstep h3{margin:0; font-size:13.5px; font-weight:800; display:flex; align-items:center}
 .gstep p{margin:6px 0 0; font-size:12.5px; color:var(--text); line-height:1.65}
 .gstep .small{font-size:11.5px; color:var(--quiet)}
+/* ── 전환 동선 내부 CTA 1블록(2026-12-25): 자급제폰 시세·스펙 비교(#phones) · 핵심 가이드 ── */
+.xcta{margin:18px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--card); border:1px solid var(--brand-line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+.xcta a{display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 12px; border-radius:999px; background:var(--brand-soft); border:1px solid var(--brand-line); color:var(--brand-dark); font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap}
+.xcta a.xcta-main{flex:1 1 100%; flex-direction:column; align-items:flex-start; gap:1px; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--key); border-color:var(--key); color:var(--on-key); font-size:13px; line-height:1.35; white-space:normal; word-break:keep-all}
+.xcta a.xcta-main span{font-size:12px; font-weight:700; opacity:.92}
+@media (min-width:700px){ .xcta a.xcta-main{flex-direction:row; align-items:center; justify-content:space-between} }
+

@@ -556,6 +556,10 @@ footer{margin:10px 0 14px; font-size:11.5px; color:var(--quiet); line-height:1.6
 .ap-gear-note{margin-top:4px}
 .ap-gear-disclosure{margin:5px 4px 0; padding-top:6px; border-top:1px solid #E6ECF6;
   font-size:9.8px; font-weight:500; color:#9AA6BA; letter-spacing:-.01em; line-height:1.5}
+/* ── 전환 동선 점프 CTA (2026-12-25): 자급제폰 섹션(#phones)으로 이동 ── */
+.ap-phone-cta{display:flex; align-items:center; justify-content:center; width:100%; margin-top:12px; min-height:44px; padding:9px 13px; border-radius:13px; border:1px solid #BFDBFE; background:#EFF6FF; color:#1D4ED8; font-size:12.5px; font-weight:800; letter-spacing:-.02em; line-height:1.45; text-align:center; text-decoration:none; word-break:keep-all}
+.ap-phone-cta:active{transform:scale(.99)}
+#phones{scroll-margin-top:10px}
 /* ── 📊 자급제폰 성능 비교 (카드 비교 토글 · 하단 비교 바 · 비교 모달) ── */
 .ap-gear-item{position:relative}
 .ap-cmp-tog{position:absolute; top:7px; right:7px; z-index:2; display:inline-flex; align-items:center; gap:2px;
@@ -730,6 +734,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
   .ap-gear-hint{color:var(--quiet)}
   .ap-gear-hint b{color:var(--text)}
   .ap-gear-disclosure{border-top-color:var(--line); color:var(--faint)}
+  .ap-phone-cta{background:rgba(37,99,235,.22); border-color:rgba(96,165,250,.35); color:#93C5FD}
 }
 /* 최저가표 상단 요금 구분 토글 */
 .mseg{display:flex; gap:4px; margin:12px 0 10px; padding:4px; background:var(--fill); border:1px solid var(--line); border-radius:14px}
@@ -1303,7 +1308,7 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
       <ol class="hv-topcard" id="homeTop"></ol>
     </section>
 
-    <section class="ap-gear" aria-labelledby="apGearTitle">
+    <section class="ap-gear" id="phones" aria-labelledby="apGearTitle">
       <div class="ap-gear-hd">
         <h2 id="apGearTitle">📱 자급제폰 시세 · 스펙 비교</h2>
         <span>누르면 기종명 복사</span>
@@ -1633,6 +1638,8 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   // 필수 유료 부가서비스가 실부담가에 포함된 요금제 메타 (DATA.addons, 행 인덱스 키)
   var ADDONS = DATA.addons || {};
   var ADDON_LIST = []; for (var ai in ADDONS){ if(Object.prototype.hasOwnProperty.call(ADDONS, ai) && R[+ai]) ADDON_LIST.push([R[+ai], ADDONS[ai]]); }
+  /* 전환 동선 점프 CTA 1줄 — 요금제 상세·비교·인터넷 결합 하단에서 자급제폰 섹션(#phones)으로 */
+  var PHONE_CTA_HTML='<a class="ap-phone-cta" href="#phones">자급제폰과 같이 바꾸시나요? → 자급제폰 시세·스펙 비교 보기</a>';
   function addonOf(r){ for(var a=0;a<ADDON_LIST.length;a++){ if(ADDON_LIST[a][0]===r) return ADDON_LIST[a][1]; } return null; }
   function addonWon(n){ return (n>=10000) ? (Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원' : won(n)+'원'; }
 
@@ -2289,6 +2296,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
       else if(scope!=='partner') emptyMsg='<b>조건에 맞는 요금제가 없습니다</b>인터넷 통신사 선택이나 혜택 필터, 검색어를 바꿔 보세요.';
       else emptyMsg='<b>조건에 맞는 요금제가 없습니다</b>인터넷 통신사 선택이나 혜택 필터, 검색어를 바꿔 보세요.';
       h += '<div class="inetempty">'+emptyMsg+'</div>';
+      h += PHONE_CTA_HTML;
       groupEl.innerHTML = h;
       resultShown.textContent = '0개 표시';
       return;
@@ -2297,6 +2305,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     for(var q=0;q<upTo;q++) listHtml += cardHtml(filtered[q]);
     h += '<div id="inetList">'+listHtml+'</div>';
     if(upTo<total) h += '<div class="morewrap"><button type="button" class="morebtn" id="inetMoreBtn">더 보기 (+'+Math.min(50,total-upTo)+'개)</button><div class="morehint">전체 '+won(total)+'개 중 '+won(upTo)+'개 표시 중</div></div>';
+    h += PHONE_CTA_HTML;
     groupEl.innerHTML = h;
     resultShown.textContent = upTo+'개 표시';
   }
@@ -2551,6 +2560,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
     }
     h+='</div><p class="cmpnote">요금·이벤트는 변동될 수 있으니 신청 전 해당 사이트에서 조건·전월 실적·유의사항을 확인하세요.</p></section>';
     h+='<div class="dactrow"><button type="button" class="fav'+(favs[i]?' on':'')+'" data-id="'+i+'" data-idle="찜하기" aria-pressed="'+(favs[i]?'true':'false')+'">'+(favs[i]?'찜됨':'찜하기')+'</button><a class="cta apply" href="'+esc(links.length?links[0][1]:r[17])+'" target="_blank" rel="noopener noreferrer">신청 ↗</a></div>';
+    h+=PHONE_CTA_HTML;
     body.innerHTML=h;
     body.scrollTop=0;
     var ds=document.getElementById('detailSheet');
@@ -2607,6 +2617,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
       html+='<p class="cmpnote">'+m+'개월 총액 = 할인 기간은 현재 월 요금, 이후는 정가로 계산(평생할인·기간 미표기는 기간 내내 현재가) + 확인된 유심비 1회.</p>';
       body.innerHTML=html;
     }
+    body.innerHTML+=PHONE_CTA_HTML;
     var cs=document.getElementById('compareSheet'); cs.classList.add('show'); updateLock();
   }
   function closeCompare(){ document.getElementById('compareSheet').classList.remove('show'); updateLock(); }
@@ -2670,6 +2681,16 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   function goHome(){
     closeDetail(); closeFilter(); closeCompare();
     showScreen('home', true);
+  }
+  /* 자급제폰 섹션(#phones)으로 바로 이동 — 상세·비교 시트와 인터넷 결합 하단 CTA에서 호출 */
+  function goPhones(){
+    closeDetail(); closeFilter(); closeCompare();
+    kbdTrapped=false;
+    try{ if(searchInputEl && document.activeElement===searchInputEl) searchInputEl.blur(); }catch(e){}
+    showScreen('home', false);
+    try{ history.replaceState({screen:'home'}, '', location.pathname + location.search + '#phones'); }catch(e){}
+    var ph=document.getElementById('phones');
+    if(ph){ setTimeout(function(){ try{ ph.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ ph.scrollIntoView(); } }, 40); }
   }
   /* 좌상단 사이트 이름(홈 히어로·앱 헤더) 클릭 시: 열린 시트/모달·키보드를 닫고
      검색어·필터·탭·정렬·홈 자급제폰 필터를 초기 상태로 되돌린 뒤 메인 홈 최상단으로 복귀 */
@@ -2837,11 +2858,27 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
       showScreen(s, false);
     });
     if(location.hash==='#app'){ showScreen('app', false); } else { showScreen('home', false); }
+    if(location.hash==='#phones'){ goPhones(); }
   }
 
   // ---------- events ----------
   document.addEventListener('click', function(e){
     var t=e.target;
+    if(t && t.closest && t.closest('.ap-phone-cta')){ e.preventDefault(); if(window.apTrackClick) window.apTrackClick('guide'); goPhones(); return; }
+    /* 클릭 이벤트 계측 — apTrackClick이 제외 조건(?notrack·?noview=1·pick_notrack·ga_disable·webdriver·봇·비운영 호스트)을 판단한다 */
+    if(window.apTrackClick){
+      var apka=t && t.closest ? t.closest('a[href]') : null;
+      if(apka){
+        var apkh=apka.getAttribute('href')||'';
+        if(apka.classList.contains('ap-gear-card') || apka.classList.contains('ap-cmp-go') || apkh.indexOf('link.coupang.com')!==-1) window.apTrackClick('coupang');
+        else if(apka.classList.contains('cta') || apka.closest('#detailBody .dlinks, #detailBody .dactrow, #compareBody')) window.apTrackClick('apply');
+        else if(apkh.indexOf('combine')!==-1) window.apTrackClick('combine');
+        else if(apkh.indexOf('guide/')!==-1) window.apTrackClick('guide');
+      } else {
+        var apkb=t && t.closest ? t.closest('.icp, .inetscope, .inetchip, [data-go="group"], #viewTabs .vtab[data-view="group"]') : null;
+        if(apkb) window.apTrackClick('combine');
+      }
+    }
     var hgo=t.closest && t.closest('[data-go]');
     if(hgo){ applyPreset(hgo.getAttribute('data-go')); return; }
     if(t.closest && t.closest('#backHome')){ goHome(); return; }
@@ -3023,7 +3060,7 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   refilter();
   initHome();
   combineFromHash();
-  window.addEventListener('hashchange', function(){ combineFromHash(); });
+  window.addEventListener('hashchange', function(){ if(combineFromHash()) return; if(location.hash==='#phones') goPhones(); });
   var ahdEl=document.getElementById('appHeader');
   function syncHd(){ if(ahdEl) ahdEl.classList.toggle('stuck', window.scrollY>4); }
   window.addEventListener('scroll', syncHd, {passive:true});
@@ -3419,6 +3456,55 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
 })();
 </script>
 <script>
+(function(){
+  function apClickExcluded(){
+    try {
+      var search = location.search || '';
+      var params = new URLSearchParams(search);
+      if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+        try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+        try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+      }
+      if (localStorage.getItem('pick_notrack') === '1') return true;
+      if (localStorage.getItem('ga_disable') === '1') return true;
+    } catch (e) {}
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return true;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return true;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return true;
+    if (host !== 'altteul-pick.github.io' && host !== 'www.altteul-pick.github.io') return true;
+    return false;
+  }
+  window.apTrackClick = function(kind){
+    try {
+      if (!kind) return;
+      if (apClickExcluded()) return;
+      var NS = 'altteul-pick.github.io';
+      var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      function ping(key) {
+        try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+      }
+      ping('clk-' + kind + '-total');
+      if (kind !== 'guide') ping('clk-' + kind + '-' + kst);
+      if (typeof window.gtag === 'function') {
+        try { window.gtag('event', 'ap_click_' + kind, { event_category: 'click', event_label: kind }); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-ap-clk]') : null;
+    if (!el) return;
+    var kind = el.getAttribute('data-ap-clk');
+    if (kind === 'coupang' || kind === 'apply' || kind === 'combine' || kind === 'guide') window.apTrackClick(kind);
+  });
+})();
+</script>
+<script>
 /* PWA 서비스워커 등록 — 새 버전 활성화 시 1회 자동 리로드(무한 루프 방지 가드 포함) */
 (function(){
   if (!('serviceWorker' in navigator)) return;
@@ -3426,12 +3512,12 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261224seo2') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261224seo2', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261225conv1') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261225conv1', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261224-seo2', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261225-conv1', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();

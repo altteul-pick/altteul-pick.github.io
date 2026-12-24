@@ -212,6 +212,12 @@ footer b{color:var(--text)}
 .gstep h3{margin:0; font-size:13.5px; font-weight:800; display:flex; align-items:center}
 .gstep p{margin:6px 0 0; font-size:12.5px; color:var(--text); line-height:1.65}
 .gstep .small{font-size:11.5px; color:var(--quiet)}
+/* ── 전환 동선 내부 CTA 1블록(2026-12-25): 자급제폰 시세·스펙 비교(#phones) · 핵심 가이드 ── */
+.xcta{margin:18px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--card); border:1px solid var(--brand-line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+.xcta a{display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 12px; border-radius:999px; background:var(--brand-soft); border:1px solid var(--brand-line); color:var(--brand-dark); font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap}
+.xcta a.xcta-main{flex:1 1 100%; flex-direction:column; align-items:flex-start; gap:1px; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--key); border-color:var(--key); color:var(--on-key); font-size:13px; line-height:1.35; white-space:normal; word-break:keep-all}
+.xcta a.xcta-main span{font-size:12px; font-weight:700; opacity:.92}
+@media (min-width:700px){ .xcta a.xcta-main{flex-direction:row; align-items:center; justify-content:space-between} }
 </style>
 <script>
 (function(){
@@ -277,6 +283,55 @@ footer b{color:var(--text)}
   } catch (e) {}
 })();
 </script>
+<script>
+(function(){
+  function apClickExcluded(){
+    try {
+      var search = location.search || '';
+      var params = new URLSearchParams(search);
+      if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+        try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+        try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+      }
+      if (localStorage.getItem('pick_notrack') === '1') return true;
+      if (localStorage.getItem('ga_disable') === '1') return true;
+    } catch (e) {}
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return true;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return true;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return true;
+    if (host !== 'altteul-pick.github.io' && host !== 'www.altteul-pick.github.io') return true;
+    return false;
+  }
+  window.apTrackClick = function(kind){
+    try {
+      if (!kind) return;
+      if (apClickExcluded()) return;
+      var NS = 'altteul-pick.github.io';
+      var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      function ping(key) {
+        try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+      }
+      ping('clk-' + kind + '-total');
+      if (kind !== 'guide') ping('clk-' + kind + '-' + kst);
+      if (typeof window.gtag === 'function') {
+        try { window.gtag('event', 'ap_click_' + kind, { event_category: 'click', event_label: kind }); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-ap-clk]') : null;
+    if (!el) return;
+    var kind = el.getAttribute('data-ap-clk');
+    if (kind === 'coupang' || kind === 'apply' || kind === 'combine' || kind === 'guide') window.apTrackClick(kind);
+  });
+})();
+</script>
 </head>
 <body>
 <header class="hd">
@@ -293,7 +348,7 @@ footer b{color:var(--text)}
     <h1>KT 인터넷 결합 알뜰폰 요금제 비교</h1>
     <p class="lead">KT 인터넷(인터넷–MVNO 이동전화 결합)의 공식 제휴 알뜰폰 22개사와 할인 조건을 정리했습니다. 요금제 단위 결합 대상 목록은 공개되지 않아, 알뜰픽 수집 데이터에는 요금제 단위로 확정된 요금제가 아직 없습니다. 초저가·특가 요금제를 추측으로 ‘결합 가능’ 처리하지 않았습니다.</p>
     <p class="hmeta">요금제 단위 확인 0건 · 공식 제휴사 22곳 · 2026-12-24 확인</p>
-    <div class="ctabox"><a href="../../#combine?isp=kt">알뜰픽 앱에서 KT 결합 요금제 보기 →</a><a class="sub" href="../">인터넷 결합 전체 보기</a></div>
+    <div class="ctabox"><a href="../../#combine?isp=kt" data-ap-clk="combine">알뜰픽 앱에서 KT 결합 요금제 보기 →</a><a class="sub" href="../" data-ap-clk="combine">인터넷 결합 전체 보기</a></div>
     <nav class="xnav" aria-label="인터넷 결합 페이지 이동"><a href="../">인터넷 결합</a><a href="../skb/">SKT·SKB 결합</a><a href="../uplus/">LG U+ 결합</a><a href="../kt/" aria-current="page">KT 결합</a></nav>
   </div>
 
@@ -306,7 +361,7 @@ footer b{color:var(--text)}
     
   </section>
 
-  <section id="ranking"><h2 class="sec-h2">KT 인터넷 결합 공식 제휴 알뜰폰 22개사</h2><div class="box warn"><h3>요금제 단위 결합 목록은 확인 중입니다</h3><p>KT는 제휴 알뜰폰 사업자별로 결합 가능 요금제 목록을 공개하지 않습니다. 사업자 이름만으로 초저가·특화 요금제를 결합 가능하다고 표시하지 않기 위해, 요금제 단위 확인 문구가 있는 요금제만 기본 목록에 넣습니다(현재 0건).</p><p class="small">알뜰픽 메인 앱의 ‘인터넷 결합’ 탭에서 KT를 고르고 ‘공식 제휴사 요금제까지 넓혀 보기’를 누르면 제휴 22개사 KT망 요금제를 ‘요금제 단위 확인 필요’로 확인할 수 있습니다.</p><div class="ctabox"><a href="../../#combine?isp=kt">알뜰픽 앱에서 KT 제휴사 요금제 보기 →</a></div></div><div class="box"><h3>KT 공식 제휴 알뜰폰 안내</h3><p class="small">통신사 공식 안내에 적힌 제휴사·브랜드입니다. 사업자 이름이 있어도 개별 요금제 결합 여부는 다를 수 있습니다.</p><ul style="margin-top:6px"><li>프리티</li><li>이지모바일</li><li>M모바일(KT엠모바일)</li><li>플래시모바일</li><li>Well(위너스텔)</li><li>모빙(유니컴즈)</li><li>니즈모바일</li><li>이야기모바일</li><li>리브엠(KB리브모바일)</li><li>쉐이크모바일</li><li>퍼스트모바일</li><li>토스모바일</li><li>고고모바일</li><li>핀다이렉트</li><li>티플러스</li><li>아이즈모바일</li><li>스카이라이프</li><li>스마텔</li><li>스피츠모바일</li><li>에이모바일</li><li>아시아모바일</li><li>아정당알뜰폰</li></ul></div></section>
+  <section id="ranking"><h2 class="sec-h2">KT 인터넷 결합 공식 제휴 알뜰폰 22개사</h2><div class="box warn"><h3>요금제 단위 결합 목록은 확인 중입니다</h3><p>KT는 제휴 알뜰폰 사업자별로 결합 가능 요금제 목록을 공개하지 않습니다. 사업자 이름만으로 초저가·특화 요금제를 결합 가능하다고 표시하지 않기 위해, 요금제 단위 확인 문구가 있는 요금제만 기본 목록에 넣습니다(현재 0건).</p><p class="small">알뜰픽 메인 앱의 ‘인터넷 결합’ 탭에서 KT를 고르고 ‘공식 제휴사 요금제까지 넓혀 보기’를 누르면 제휴 22개사 KT망 요금제를 ‘요금제 단위 확인 필요’로 확인할 수 있습니다.</p><div class="ctabox"><a href="../../#combine?isp=kt" data-ap-clk="combine">알뜰픽 앱에서 KT 제휴사 요금제 보기 →</a></div></div><div class="box"><h3>KT 공식 제휴 알뜰폰 안내</h3><p class="small">통신사 공식 안내에 적힌 제휴사·브랜드입니다. 사업자 이름이 있어도 개별 요금제 결합 여부는 다를 수 있습니다.</p><ul style="margin-top:6px"><li>프리티</li><li>이지모바일</li><li>M모바일(KT엠모바일)</li><li>플래시모바일</li><li>Well(위너스텔)</li><li>모빙(유니컴즈)</li><li>니즈모바일</li><li>이야기모바일</li><li>리브엠(KB리브모바일)</li><li>쉐이크모바일</li><li>퍼스트모바일</li><li>토스모바일</li><li>고고모바일</li><li>핀다이렉트</li><li>티플러스</li><li>아이즈모바일</li><li>스카이라이프</li><li>스마텔</li><li>스피츠모바일</li><li>에이모바일</li><li>아시아모바일</li><li>아정당알뜰폰</li></ul></div></section>
 
   <section class="faq" aria-label="자주 묻는 질문">
     <h2 class="sec-h2">자주 묻는 질문</h2>
@@ -318,6 +373,8 @@ footer b{color:var(--text)}
       <p class="small">이 페이지의 결합 정보는 2026-12-24 기준 각 통신사·알뜰폰 공식 안내에서 확인한 사실만 담았습니다. 요금·혜택·결합 조건은 수시로 바뀌고, 같은 사업자라도 요금제별로 결합 대상이 다릅니다. 최종 결합 조건은 가입 전 각 통신사 공식 페이지와 해당 알뜰폰 사업자 고객센터에서 확인하세요.</p>
     </div>
   </section>
+
+  <section class="xcta" aria-label="다음에 확인할 것"><a class="xcta-main" href="../../#phones" data-ap-clk="guide"><b>자급제폰과 같이 바꾸시나요?</b><span>자급제폰 시세·스펙 비교 보기 →</span></a><a href="../../guide/self-activation/" data-ap-clk="guide">셀프개통 체크리스트</a><a href="../../guide/internet-bundle/" data-ap-clk="guide">인터넷 결합 가이드</a></section>
 
   <nav class="related" aria-label="검색어별 알뜰폰 최저가">
     <h2 class="sec-h2">검색어별 알뜰폰 최저가</h2>

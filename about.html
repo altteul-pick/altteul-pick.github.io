@@ -149,6 +149,55 @@ li{margin:5px 0}
   } catch (e) {}
 })();
 </script>
+<script>
+(function(){
+  function apClickExcluded(){
+    try {
+      var search = location.search || '';
+      var params = new URLSearchParams(search);
+      if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+        try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+        try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+      }
+      if (localStorage.getItem('pick_notrack') === '1') return true;
+      if (localStorage.getItem('ga_disable') === '1') return true;
+    } catch (e) {}
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return true;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return true;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return true;
+    if (host !== 'altteul-pick.github.io' && host !== 'www.altteul-pick.github.io') return true;
+    return false;
+  }
+  window.apTrackClick = function(kind){
+    try {
+      if (!kind) return;
+      if (apClickExcluded()) return;
+      var NS = 'altteul-pick.github.io';
+      var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      function ping(key) {
+        try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+      }
+      ping('clk-' + kind + '-total');
+      if (kind !== 'guide') ping('clk-' + kind + '-' + kst);
+      if (typeof window.gtag === 'function') {
+        try { window.gtag('event', 'ap_click_' + kind, { event_category: 'click', event_label: kind }); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-ap-clk]') : null;
+    if (!el) return;
+    var kind = el.getAttribute('data-ap-clk');
+    if (kind === 'coupang' || kind === 'apply' || kind === 'combine' || kind === 'guide') window.apTrackClick(kind);
+  });
+})();
+</script>
 </head>
 <body>
 <header class="hero">

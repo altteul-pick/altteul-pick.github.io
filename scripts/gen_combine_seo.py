@@ -97,6 +97,61 @@ ABACUS_SNIPPET = """<script>
 })();
 </script>"""
 
+# 클릭 이벤트 계측 — 조회수 Abacus와 같은 제외 조건(?notrack·?noview=1·pick_notrack·ga_disable·
+# navigator.webdriver·봇 UA·비운영 호스트)을 그대로 재사용하는 가벼운 apTrackClick(kind) 헬퍼.
+#   Abacus 키: clk-coupang-total / clk-coupang-YYYY-MM-DD, clk-apply-*, clk-combine-*, clk-guide-total
+#   GA4 이벤트: ap_click_coupang / ap_click_apply / ap_click_combine / ap_click_guide (gtag가 허용된 방문에서만)
+#   정적 페이지는 data-ap-clk="coupang|apply|combine|guide" 속성으로 연결한다.
+AP_CLICK_SNIPPET = """<script>
+(function(){
+  function apClickExcluded(){
+    try {
+      var search = location.search || '';
+      var params = new URLSearchParams(search);
+      if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+        try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+        try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+      }
+      if (localStorage.getItem('pick_notrack') === '1') return true;
+      if (localStorage.getItem('ga_disable') === '1') return true;
+    } catch (e) {}
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return true;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return true;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return true;
+    if (host !== 'altteul-pick.github.io' && host !== 'www.altteul-pick.github.io') return true;
+    return false;
+  }
+  window.apTrackClick = function(kind){
+    try {
+      if (!kind) return;
+      if (apClickExcluded()) return;
+      var NS = 'altteul-pick.github.io';
+      var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      function ping(key) {
+        try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+      }
+      ping('clk-' + kind + '-total');
+      if (kind !== 'guide') ping('clk-' + kind + '-' + kst);
+      if (typeof window.gtag === 'function') {
+        try { window.gtag('event', 'ap_click_' + kind, { event_category: 'click', event_label: kind }); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-ap-clk]') : null;
+    if (!el) return;
+    var kind = el.getAttribute('data-ap-clk');
+    if (kind === 'coupang' || kind === 'apply' || kind === 'combine' || kind === 'guide') window.apTrackClick(kind);
+  });
+})();
+</script>"""
+
 # ---------------- data ----------------
 src_main = (ROOT / 'index.html').read_text(encoding='utf-8')
 _i = src_main.index('const DATA = ')
@@ -961,7 +1016,7 @@ def card_html(r, rank, cfg):
         f'{tag_html}'
         f'{cfg["badge_fn"](r) if cfg.get("badge_fn") else ""}'
         f'<div class="c3"><span class="tot">12개월 총 <b>{won(tot)}원</b></span>'
-        f'<a class="cta" href="{esc(url)}" target="_blank" rel="noopener noreferrer">신청 ↗</a></div>'
+        f'<a class="cta" href="{esc(url)}" target="_blank" rel="noopener noreferrer" data-ap-clk="apply">신청 ↗</a></div>'
         '</article>'
     )
 
@@ -990,6 +1045,19 @@ GUIDE_NAV = [
 
 def _page_href(slug, prefix):
     return prefix + slug + '/'
+
+
+def xcta_block(prefix, cur_gslug=None):
+    """전환 동선 내부 CTA 1블록 — 자급제폰 시세·스펙 비교(홈 #phones)와 핵심 가이드로 보낸다.
+    외부·제휴 링크는 넣지 않고 data-ap-clk="guide"로 내부 CTA 클릭만 가볍게 집계한다."""
+    out = (f'<a class="xcta-main" href="{prefix}#phones" data-ap-clk="guide">'
+           '<b>자급제폰과 같이 바꾸시나요?</b><span>자급제폰 시세·스펙 비교 보기 →</span></a>')
+    for gslug, label in (('guide/self-activation', '셀프개통 체크리스트'),
+                         ('guide/internet-bundle', '인터넷 결합 가이드')):
+        if gslug == cur_gslug:
+            continue
+        out += f'<a href="{prefix}{gslug}/" data-ap-clk="guide">{label}</a>'
+    return f'<section class="xcta" aria-label="다음에 확인할 것">{out}</section>'
 
 def relgrid_html(cur_slug, prefix):
     out = []
@@ -1070,6 +1138,7 @@ def html_shell(title, desc, keywords, canonical, robots, ld_json, prefix, body_h
 </style>
 {GA_SNIPPET}
 {ABACUS_SNIPPET}
+{AP_CLICK_SNIPPET}
 </head>
 <body>
 {body_html}
@@ -1188,6 +1257,8 @@ def build_landing_page(cfg):
     <h2 class="sec-h2">자주 묻는 질문</h2>
     {faq_html}
   </section>
+
+  {xcta_block('../')}
 
   <nav class="related" aria-label="검색어별 알뜰폰 최저가">
     <h2 class="sec-h2">검색어별 알뜰폰 최저가</h2>
@@ -1368,7 +1439,7 @@ def build_combine_detail(key):
                    '<div class="box warn"><h3>요금제 단위 결합 목록은 확인 중입니다</h3>'
                    '<p>KT는 제휴 알뜰폰 사업자별로 결합 가능 요금제 목록을 공개하지 않습니다. 사업자 이름만으로 초저가·특화 요금제를 결합 가능하다고 표시하지 않기 위해, 요금제 단위 확인 문구가 있는 요금제만 기본 목록에 넣습니다(현재 0건).</p>'
                    '<p class="small">알뜰픽 메인 앱의 ‘인터넷 결합’ 탭에서 KT를 고르고 ‘공식 제휴사 요금제까지 넓혀 보기’를 누르면 제휴 22개사 KT망 요금제를 ‘요금제 단위 확인 필요’로 확인할 수 있습니다.</p>'
-                   '<div class="ctabox"><a href="../../#combine?isp=kt">알뜰픽 앱에서 KT 제휴사 요금제 보기 →</a></div></div>'
+                   '<div class="ctabox"><a href="../../#combine?isp=kt" data-ap-clk="combine">알뜰픽 앱에서 KT 제휴사 요금제 보기 →</a></div></div>'
                    + _partner_block('kt') + '</section>')
     faq_html = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in qa)
     body = f"""<header class="hd">
@@ -1385,7 +1456,7 @@ def build_combine_detail(key):
     <h1>{esc(ci['h1'])}</h1>
     <p class="lead">{esc(lead)}</p>
     <p class="hmeta">{esc(hmeta)}</p>
-    <div class="ctabox"><a href="{prefix}{ci['hash']}">알뜰픽 앱에서 {esc(ci['name'])} 결합 요금제 보기 →</a><a class="sub" href="../">인터넷 결합 전체 보기</a></div>
+    <div class="ctabox"><a href="{prefix}{ci['hash']}" data-ap-clk="combine">알뜰픽 앱에서 {esc(ci['name'])} 결합 요금제 보기 →</a><a class="sub" href="../" data-ap-clk="combine">인터넷 결합 전체 보기</a></div>
     {_xnav('combine/' + key, prefix, detail_key=key)}
   </div>
 
@@ -1410,6 +1481,8 @@ def build_combine_detail(key):
       <p class="small">이 페이지의 결합 정보는 {LASTMOD} 기준 각 통신사·알뜰폰 공식 안내에서 확인한 사실만 담았습니다. 요금·혜택·결합 조건은 수시로 바뀌고, 같은 사업자라도 요금제별로 결합 대상이 다릅니다. 최종 결합 조건은 가입 전 각 통신사 공식 페이지와 해당 알뜰폰 사업자 고객센터에서 확인하세요.</p>
     </div>
   </section>
+
+  {xcta_block(prefix)}
 
   <nav class="related" aria-label="검색어별 알뜰폰 최저가">
     <h2 class="sec-h2">검색어별 알뜰폰 최저가</h2>
@@ -1460,7 +1533,7 @@ def build_combine_hub():
         ('kt', 'KT', 'kt', 'KT 인터넷–MVNO 이동전화 결합', '요금제 확인 중', 'KT망 제휴 22개사 · 인터넷 요금 월 최대 16,500원 할인 · 신규 가입 후 익월 말까지·1회선', 'kt/'),
     ]
     ispcards = '<div class="ispcards">' + ''.join(
-        f'<a class="ispcard" href="{href}"><span class="ih"><span class="dot {dot}"></span>{esc(name)}</span>'
+        f'<a class="ispcard" href="{href}" data-ap-clk="combine"><span class="ih"><span class="dot {dot}"></span>{esc(name)}</span>'
         f'<span class="iprog">{esc(prog)}</span><span class="inum">요금제 단위 확인 {esc(cnt)}</span>'
         f'<span class="idesc">{esc(d)}</span><span class="igo">자세히 보기 →</span></a>'
         for key, name, dot, prog, cnt, d, href in cards_data) + '</div>'
@@ -1487,7 +1560,7 @@ def build_combine_hub():
     <h1>알뜰폰 인터넷 결합 요금제 비교</h1>
     <p class="lead">집 인터넷이 LG U+·SKT·SKB·KT 중 어디든, 그 인터넷과 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제만 모았습니다. 인터넷 요금 할인 금액과 공식 최소 데이터 스펙, 제외 조건을 함께 확인하세요.</p>
     <p class="hmeta">LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 요금제 확인 중 · {LASTMOD} 기준</p>
-    <div class="ctabox"><a href="../#combine">알뜰픽 앱 인터넷 결합 탭에서 찾기 →</a></div>
+    <div class="ctabox"><a href="../#combine" data-ap-clk="combine">알뜰픽 앱 인터넷 결합 탭에서 찾기 →</a></div>
     {_xnav('combine', prefix)}
   </div>
 
@@ -1512,6 +1585,8 @@ def build_combine_hub():
       <p class="small">‘요금제 단위 확인’은 해당 알뜰폰 요금제 안내에 인터넷 결합 혜택이 표기되고(예: 알닷 알뜰폰+인터넷/IPTV 결합 요금제, SK브로드밴드 인터넷 결합 할인), LG U+는 공식 최소 데이터 스펙까지 충족한 경우만 기본 목록에 담았습니다. 사업자 이름만 공식 제휴사인 요금제는 ‘요금제 단위 확인 필요’로 따로 구분하며, 초저가·특화 요금제를 일괄 ‘결합 가능’으로 표시하지 않습니다.</p>
     </div>
   </section>
+
+  {xcta_block(prefix)}
 
   <nav class="related" aria-label="검색어별 알뜰폰 최저가">
     <h2 class="sec-h2">검색어별 알뜰폰 최저가</h2>

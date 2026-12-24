@@ -212,6 +212,12 @@ footer b{color:var(--text)}
 .gstep h3{margin:0; font-size:13.5px; font-weight:800; display:flex; align-items:center}
 .gstep p{margin:6px 0 0; font-size:12.5px; color:var(--text); line-height:1.65}
 .gstep .small{font-size:11.5px; color:var(--quiet)}
+/* ── 전환 동선 내부 CTA 1블록(2026-12-25): 자급제폰 시세·스펙 비교(#phones) · 핵심 가이드 ── */
+.xcta{margin:18px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--card); border:1px solid var(--brand-line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+.xcta a{display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:0 12px; border-radius:999px; background:var(--brand-soft); border:1px solid var(--brand-line); color:var(--brand-dark); font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap}
+.xcta a.xcta-main{flex:1 1 100%; flex-direction:column; align-items:flex-start; gap:1px; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--key); border-color:var(--key); color:var(--on-key); font-size:13px; line-height:1.35; white-space:normal; word-break:keep-all}
+.xcta a.xcta-main span{font-size:12px; font-weight:700; opacity:.92}
+@media (min-width:700px){ .xcta a.xcta-main{flex-direction:row; align-items:center; justify-content:space-between} }
 </style>
 <script>
 (function(){
@@ -277,6 +283,55 @@ footer b{color:var(--text)}
   } catch (e) {}
 })();
 </script>
+<script>
+(function(){
+  function apClickExcluded(){
+    try {
+      var search = location.search || '';
+      var params = new URLSearchParams(search);
+      if (search.indexOf('notrack') !== -1 || params.get('noview') === '1') {
+        try { localStorage.setItem('pick_notrack', '1'); } catch (e) {}
+        try { localStorage.setItem('ga_disable', '1'); } catch (e) {}
+      }
+      if (localStorage.getItem('pick_notrack') === '1') return true;
+      if (localStorage.getItem('ga_disable') === '1') return true;
+    } catch (e) {}
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    if (/bot|crawl|spider|slurp|headless|phantomjs|playwright|puppeteer|facebookexternalhit|kakaotalk-scrap|bingpreview|yeti|daumoa|googlebot/i.test(ua)) return true;
+    var proto = location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') return true;
+    var host = location.hostname || '';
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' || host === '[::1]') return true;
+    if (host !== 'altteul-pick.github.io' && host !== 'www.altteul-pick.github.io') return true;
+    return false;
+  }
+  window.apTrackClick = function(kind){
+    try {
+      if (!kind) return;
+      if (apClickExcluded()) return;
+      var NS = 'altteul-pick.github.io';
+      var base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+      var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      function ping(key) {
+        try { fetch(base + key, { cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {}
+      }
+      ping('clk-' + kind + '-total');
+      if (kind !== 'guide') ping('clk-' + kind + '-' + kst);
+      if (typeof window.gtag === 'function') {
+        try { window.gtag('event', 'ap_click_' + kind, { event_category: 'click', event_label: kind }); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-ap-clk]') : null;
+    if (!el) return;
+    var kind = el.getAttribute('data-ap-clk');
+    if (kind === 'coupang' || kind === 'apply' || kind === 'combine' || kind === 'guide') window.apTrackClick(kind);
+  });
+})();
+</script>
 </head>
 <body>
 <header class="hd">
@@ -293,12 +348,12 @@ footer b{color:var(--text)}
     <h1>알뜰폰 인터넷 결합 요금제 비교</h1>
     <p class="lead">집 인터넷이 LG U+·SKT·SKB·KT 중 어디든, 그 인터넷과 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제만 모았습니다. 인터넷 요금 할인 금액과 공식 최소 데이터 스펙, 제외 조건을 함께 확인하세요.</p>
     <p class="hmeta">LG U+ 443개 · SKT·SKB 65개 확인 · KT 요금제 확인 중 · 2026-12-24 기준</p>
-    <div class="ctabox"><a href="../#combine">알뜰픽 앱 인터넷 결합 탭에서 찾기 →</a></div>
+    <div class="ctabox"><a href="../#combine" data-ap-clk="combine">알뜰픽 앱 인터넷 결합 탭에서 찾기 →</a></div>
     <nav class="xnav" aria-label="인터넷 결합 페이지 이동"><a href="./" aria-current="page">인터넷 결합</a><a href="skb/">SKT·SKB 결합</a><a href="uplus/">LG U+ 결합</a><a href="kt/">KT 결합</a></nav>
   </div>
 
   <section class="summary" aria-label="집 인터넷별 결합 요금제">
-    <div class="ispcards"><a class="ispcard" href="skb/"><span class="ih"><span class="dot skt"></span>SKT · SKB</span><span class="iprog">SK브로드밴드 &#x27;알뜰한 결합&#x27;</span><span class="inum">요금제 단위 확인 65개</span><span class="idesc">SKT망 알뜰폰 9개사 · 인터넷 요금 월 최대 13,200원 할인(B tv 포함 14,300원) · 1년 이상 약정·동일 명의</span><span class="igo">자세히 보기 →</span></a><a class="ispcard" href="uplus/"><span class="ih"><span class="dot lgu"></span>LG U+</span><span class="iprog">LG U+ &#x27;참 쉬운 가족 결합&#x27;</span><span class="inum">요금제 단위 확인 443개</span><span class="idesc">제휴 알뜰폰 34개 법인 · 인터넷 요금 월 최대 13,200원 할인 · 공식 스펙 LTE 11GB+·매일 5GB / 5G 9GB+</span><span class="igo">자세히 보기 →</span></a><a class="ispcard" href="kt/"><span class="ih"><span class="dot kt"></span>KT</span><span class="iprog">KT 인터넷–MVNO 이동전화 결합</span><span class="inum">요금제 단위 확인 요금제 확인 중</span><span class="idesc">KT망 제휴 22개사 · 인터넷 요금 월 최대 16,500원 할인 · 신규 가입 후 익월 말까지·1회선</span><span class="igo">자세히 보기 →</span></a></div>
+    <div class="ispcards"><a class="ispcard" href="skb/" data-ap-clk="combine"><span class="ih"><span class="dot skt"></span>SKT · SKB</span><span class="iprog">SK브로드밴드 &#x27;알뜰한 결합&#x27;</span><span class="inum">요금제 단위 확인 65개</span><span class="idesc">SKT망 알뜰폰 9개사 · 인터넷 요금 월 최대 13,200원 할인(B tv 포함 14,300원) · 1년 이상 약정·동일 명의</span><span class="igo">자세히 보기 →</span></a><a class="ispcard" href="uplus/" data-ap-clk="combine"><span class="ih"><span class="dot lgu"></span>LG U+</span><span class="iprog">LG U+ &#x27;참 쉬운 가족 결합&#x27;</span><span class="inum">요금제 단위 확인 443개</span><span class="idesc">제휴 알뜰폰 34개 법인 · 인터넷 요금 월 최대 13,200원 할인 · 공식 스펙 LTE 11GB+·매일 5GB / 5G 9GB+</span><span class="igo">자세히 보기 →</span></a><a class="ispcard" href="kt/" data-ap-clk="combine"><span class="ih"><span class="dot kt"></span>KT</span><span class="iprog">KT 인터넷–MVNO 이동전화 결합</span><span class="inum">요금제 단위 확인 요금제 확인 중</span><span class="idesc">KT망 제휴 22개사 · 인터넷 요금 월 최대 16,500원 할인 · 신규 가입 후 익월 말까지·1회선</span><span class="igo">자세히 보기 →</span></a></div>
   </section>
 
   <section class="rules" aria-label="인터넷 통신사별 결합 조건 비교">
@@ -318,6 +373,8 @@ footer b{color:var(--text)}
       <p class="small">‘요금제 단위 확인’은 해당 알뜰폰 요금제 안내에 인터넷 결합 혜택이 표기되고(예: 알닷 알뜰폰+인터넷/IPTV 결합 요금제, SK브로드밴드 인터넷 결합 할인), LG U+는 공식 최소 데이터 스펙까지 충족한 경우만 기본 목록에 담았습니다. 사업자 이름만 공식 제휴사인 요금제는 ‘요금제 단위 확인 필요’로 따로 구분하며, 초저가·특화 요금제를 일괄 ‘결합 가능’으로 표시하지 않습니다.</p>
     </div>
   </section>
+
+  <section class="xcta" aria-label="다음에 확인할 것"><a class="xcta-main" href="../#phones" data-ap-clk="guide"><b>자급제폰과 같이 바꾸시나요?</b><span>자급제폰 시세·스펙 비교 보기 →</span></a><a href="../guide/self-activation/" data-ap-clk="guide">셀프개통 체크리스트</a><a href="../guide/internet-bundle/" data-ap-clk="guide">인터넷 결합 가이드</a></section>
 
   <nav class="related" aria-label="검색어별 알뜰폰 최저가">
     <h2 class="sec-h2">검색어별 알뜰폰 최저가</h2>
