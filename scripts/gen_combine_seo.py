@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-알뜰픽(altteul-pick.github.io) 정적 SEO 랜딩 재생성 스크립트 (2026-12-24)
+알뜰픽(altteul-pick.github.io) 정적 SEO 랜딩 재생성 스크립트 (2026-12-25)
   · index.html의 const DATA(현행 5,109건·45개사)를 읽어
     1) 기존 27개 키워드 랜딩 페이지를 최신 수치로 다시 만들고
     2) 인터넷 결합 SEO 랜딩(/combine/, /combine/skb/, /combine/uplus/, /combine/kt/)을 새로 만든다.
@@ -9,7 +9,7 @@
     twitter:card=summary_large_image, JSON-LD @graph(WebPage+BreadcrumbList+ItemList+FAQPage),
     정적 본문(요약·표·FAQ), /combine/ 교차 내부 링크, about/privacy/sitemap 푸터,
     GA4 2종(G-CRRJ5RSWRH · G-7VG4YD7SJX, ?noview=1·?notrack·pick_notrack·ga_disable·봇 제외).
-  · sitemap.xml(기존 URL 100% 보존 + combine 4개 추가, lastmod 2026-12-24)와
+  · sitemap.xml(기존 URL 100% 보존 + combine 4개 추가, lastmod 2026-12-25)와
     index.html의 검색어별 최저가(seo-nav) 링크도 함께 갱신한다.
   · 재실행: python3 scripts/gen_combine_seo.py
 """
@@ -20,9 +20,10 @@ from datetime import datetime, timedelta, timezone
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 BASE = 'https://altteul-pick.github.io/'
-LASTMOD = '2026-12-24'
-DATADATE = '2026-12-24'
-ASOF = '2026-12-24 04:30 KST'
+LASTMOD = '2026-12-25'
+DATADATE = '2026-12-25'
+ASOF = '2026-12-25 04:30 KST'
+COMB_DATE = '2026-12-24'  # 인터넷 결합 공식 안내 확인일(재확인 전까지 유지)
 # sitemap.xml <lastmod> — 스크립트를 실제로 재생성한 날짜(KST). 매일 04:30 자동 갱신 때도 그날 날짜로 자동 반영된다.
 GEN_DATE = (datetime.now(timezone.utc) + timedelta(hours=9)).strftime('%Y-%m-%d')
 
@@ -796,7 +797,7 @@ def build_grids():
         rows = stats_for(p)
         SUBS[p['slug']] = (rows, sub_for(p, rows))
 
-# ---------------- 인터넷 결합 (공식 확인, 2026-12-24) ----------------
+# ---------------- 인터넷 결합 (공식 확인, 2026-12-24 유지) ----------------
 ISP_KEYS = ['skb', 'kt', 'uplus']
 ISP_NET = {'skb': 0, 'kt': 1, 'uplus': 2}
 ISP_BRANDS = {
@@ -1155,10 +1156,10 @@ def html_shell(title, desc, keywords, canonical, robots, ld_json, prefix, body_h
 """
 
 FOOTER_HTML = """  <footer>
-    <p><b>알뜰픽 (알픽)</b> — 알뜰요금제·평생요금제 최저가 비교 · 요금 데이터 기준일 {datadate} · 결합 정보 확인일 {lastmod}</p>
+    <p><b>알뜰픽 (알픽)</b> — 알뜰요금제·평생요금제 최저가 비교 · 요금 데이터 기준일 {datadate} · 결합 정보 확인일 {combdate}</p>
     <p>데이터: 알뜰폰허브·모요·알닷·폰비·세모통·우체국 알뜰폰·SK세븐모바일 공식·KT엠모바일 공식 공개 데이터와 각 사 공식 안내.</p>
     <p>가격·혜택·결합 조건은 변동될 수 있으니 가입 전 각 통신사 공식 채널에서 확인하세요. 최종 결합 조건은 각 통신사 공식 페이지에서 확인해야 하며, 알뜰픽은 통신사·플랫폼과 제휴 관계가 없습니다.</p>
-    <p class="srcnote">현재 월 요금은 통신사 표시 할인가(페이백 미반영)이며, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다. 인터넷 결합 정보는 통신사 공식 안내 기준(확인일 {lastmod})이며, 요금제 단위 결합 여부는 가입 전 사업자 확인이 필요합니다.</p>
+    <p class="srcnote">현재 월 요금은 통신사 표시 할인가(페이백 미반영)이며, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다. 인터넷 결합 정보는 통신사 공식 안내 기준(확인일 {combdate})이며, 요금제 단위 결합 여부는 가입 전 사업자 확인이 필요합니다.</p>
     <div class="footlinks">{footer_links}</div>
   </footer>"""
 
@@ -1273,7 +1274,7 @@ def build_landing_page(cfg):
     {relgrid_html(slug, '../')}
   </nav>
 
-{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, footer_links=footer_links('../'))}
+{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, combdate=COMB_DATE, footer_links=footer_links('../'))}
 </main>"""
     return html_shell(title, desc, cfg['keywords'], anchor, 'index, follow', ld, '../', body)
 
@@ -1317,7 +1318,7 @@ def _tiles(key, recs):
         t1 = '<div class="tile"><div class="tl">요금제 단위 확인</div><div class="tv">확인 중</div><div class="ts">공식 제휴사 22개사 · 요금제별 목록 비공개</div></div>'
     t2 = f'<div class="tile"><div class="tl">인터넷 요금 할인</div><div class="tv">월 최대 {maxdisc}원</div><div class="ts">3년 약정 · 부가세 포함</div></div>'
     t3 = f'<div class="tile"><div class="tl">공식 제휴 알뜰폰</div><div class="tv">{ci["officialCount"]}곳</div><div class="ts">통신사 공식 안내 기준</div></div>'
-    t4 = f'<div class="tile"><div class="tl">확인 기준일</div><div class="tv">{LASTMOD}</div><div class="ts">요금 데이터 {DATADATE} 수집</div></div>'
+    t4 = f'<div class="tile"><div class="tl">확인 기준일</div><div class="tv">{COMB_DATE}</div><div class="ts">요금 데이터 {DATADATE} 수집</div></div>'
     return f'<div class="tiles">{t1}{t2}{t3}{t4}</div>'
 
 def _partner_block(key):
@@ -1350,10 +1351,10 @@ def _combine_faq(key, recs):
     if key == 'uplus':
         if n:
             qa.append(('LG U+ 인터넷 결합 알뜰폰 요금제는 몇 개인가요?',
-                       f'요금제 단위로 공식 확인되고 공식 최소 스펙을 충족한 요금제가 {n:,}개({ncar}개사)입니다({LASTMOD} 기준). 알뜰픽이 수집한 전체 요금제 {N_ALL:,}개 중입니다.'))
+                       f'요금제 단위로 공식 확인되고 공식 최소 스펙을 충족한 요금제가 {n:,}개({ncar}개사)입니다({COMB_DATE} 기준). 알뜰픽이 수집한 전체 요금제 {N_ALL:,}개 중입니다.'))
             best = recs[0]['r']
             qa.append(('LG U+ 인터넷 결합 요금제 중 가장 싼 곳은?',
-                       f'{CARRIERS[best[0]]} {best[3]} 월 {won(best[10])}원입니다. {best[4]} · 통화 {best[7]} ({LASTMOD} 기준). 실제 결합 가능 여부는 사업자와 LG U+에 확인하세요.'))
+                       f'{CARRIERS[best[0]]} {best[3]} 월 {won(best[10])}원입니다. {best[4]} · 통화 {best[7]} ({COMB_DATE} 기준). 실제 결합 가능 여부는 사업자와 LG U+에 확인하세요.'))
         qa.append(('LG U+ 인터넷 결합 할인은 얼마인가요?',
                    '참 쉬운 가족 결합 기준 인터넷 요금에서 3년 약정·부가세 포함 100/200M 5,500원, 500M 9,900원, 1G 13,200원이 할인됩니다. 2년 약정은 50%, 1년 약정은 25%가 적용되고, U+ 휴대폰을 함께 결합하면 알뜰폰 1회선당 440원이 U+ 휴대폰 요금에서 추가 할인됩니다. 알뜰폰 요금 자체는 할인되지 않습니다.'))
         qa.append(('어떤 알뜰폰 요금제가 LG U+ 인터넷과 결합되나요?',
@@ -1364,9 +1365,9 @@ def _combine_faq(key, recs):
         if n:
             best = recs[0]['r']
             qa.append(('SKT·SKB 인터넷 결합 알뜰폰 요금제는 몇 개인가요?',
-                       f'SK브로드밴드 알뜰한 결합 대상으로 요금제 단위 확인 문구가 있는 SKT망 알뜰폰 요금제가 {n:,}개({ncar}개사)입니다({LASTMOD} 기준). 알뜰픽 전체 요금제 {N_ALL:,}개 중입니다.'))
+                       f'SK브로드밴드 알뜰한 결합 대상으로 요금제 단위 확인 문구가 있는 SKT망 알뜰폰 요금제가 {n:,}개({ncar}개사)입니다({COMB_DATE} 기준). 알뜰픽 전체 요금제 {N_ALL:,}개 중입니다.'))
             qa.append(('SKT·SKB 인터넷 결합 요금제 중 가장 싼 곳은?',
-                       f'{CARRIERS[best[0]]} {best[3]} 월 {won(best[10])}원입니다. {best[4]} · 통화 {best[7]} ({LASTMOD} 기준). 할인 기간이 끝나면 정가로 오르므로 12개월 총액과 실제 결합 가능 여부를 사업자에 확인하세요.'))
+                       f'{CARRIERS[best[0]]} {best[3]} 월 {won(best[10])}원입니다. {best[4]} · 통화 {best[7]} ({COMB_DATE} 기준). 할인 기간이 끝나면 정가로 오르므로 12개월 총액과 실제 결합 가능 여부를 사업자에 확인하세요.'))
         qa.append(('SK브로드밴드 알뜰한 결합 할인은 얼마인가요?',
                    'SKT망 알뜰폰 1회선과 SK브로드밴드 인터넷 1회선을 같은 개인 명의로 결합하면 인터넷 요금에서 3년 약정·부가세 포함 기가 13,200원, 기가라이트 500M 11,000원, 광랜 100M 4,400원이 할인됩니다. B tv 이코노미 이상을 함께 쓰면 1,100원이 추가돼 최대 월 14,300원입니다. 알뜰폰 요금 할인은 없습니다.'))
         qa.append(('SKT·SKB 결합에서 제외되는 요금제는?',
@@ -1375,7 +1376,7 @@ def _combine_faq(key, recs):
                    '인터넷을 1년 이상 신규 약정하거나 재약정해야 하고, 인터넷·IPTV와 알뜰폰 명의가 같은 개인이어야 합니다. 다른 무선·유무선 결합 상품과 중복 가입할 수 없으며, 알뜰폰을 해지하거나 결합 대상이 아닌 요금제로 바꾸면 할인이 중단됩니다.'))
     else:  # kt
         qa.append(('KT 인터넷 결합 알뜰폰 요금제는 몇 개인가요?',
-                   '요금제 단위로 결합이 확인된 요금제는 현재 0건입니다(2026-12-24 확인). KT는 요금제별 결합 대상 목록을 공개하지 않아 추측으로 넣지 않았고, 공식 제휴 22개사와 결합 조건만 확인된 상태입니다.'))
+                   f'요금제 단위로 결합이 확인된 요금제는 현재 0건입니다({COMB_DATE} 확인). KT는 요금제별 결합 대상 목록을 공개하지 않아 추측으로 넣지 않았고, 공식 제휴 22개사와 결합 조건만 확인된 상태입니다.'))
         qa.append(('KT 인터넷–MVNO 결합 할인은 얼마인가요?',
                    '3년 약정·부가세 포함 인터넷 슈퍼프리미엄 16,500원, 베이직·에센스·프리미엄·프리미엄플러스 11,000원, 슬림플러스 9,350원, 싱글 인터넷 베이직 5,500원, 슬림 3,300원입니다. 2년 약정은 1/2, 1년 약정은 1/4이 적용되며 알뜰폰 요금 자체는 할인되지 않습니다.'))
         qa.append(('KT 인터넷 결합 조건과 신청 기한은?',
@@ -1428,7 +1429,7 @@ def build_combine_detail(key):
     if n:
         lead = (f"{ci['name']} 인터넷({ci['program']})과 요금제 단위로 공식 확인된 알뜰폰 요금제 {n:,}개를 현재 월 요금이 싼 순서로 정리했습니다. "
                 f"요금제마다 표시된 결합 표기를 함께 확인하고, 최종 결합 여부는 가입 전 사업자와 통신사에 확인하세요.")
-        hmeta = f"요금제 단위 확인 {n:,}개 · {won(recs[0]['r'][10])}원~ · {len({x['r'][0] for x in recs})}개사 · {LASTMOD} 확인"
+        hmeta = f"요금제 단위 확인 {n:,}개 · {won(recs[0]['r'][10])}원~ · {len({x['r'][0] for x in recs})}개사 · {COMB_DATE} 확인"
         cfg = dict(card_badge=1, badge_fn=_combine_badge(key, rec_by_id))
         cards = ''.join(card_html(x['r'], j + 1, cfg) for j, x in enumerate(top))
         note = (f"요금제 단위로 공식 결합이 확인되고 공식 최소 스펙을 충족한 {n:,}개 중 현재 월 요금이 낮은 순서로 {topn}개입니다. "
@@ -1442,7 +1443,7 @@ def build_combine_detail(key):
         lead = ("KT 인터넷(인터넷–MVNO 이동전화 결합)의 공식 제휴 알뜰폰 22개사와 할인 조건을 정리했습니다. "
                 "요금제 단위 결합 대상 목록은 공개되지 않아, 알뜰픽 수집 데이터에는 요금제 단위로 확정된 요금제가 아직 없습니다. "
                 "초저가·특가 요금제를 추측으로 ‘결합 가능’ 처리하지 않았습니다.")
-        hmeta = f"요금제 단위 확인 0건 · 공식 제휴사 {ci['officialCount']}곳 · {LASTMOD} 확인"
+        hmeta = f"요금제 단위 확인 0건 · 공식 제휴사 {ci['officialCount']}곳 · {COMB_DATE} 확인"
         ranking = ('<section id="ranking"><h2 class="sec-h2">KT 인터넷 결합 공식 제휴 알뜰폰 22개사</h2>'
                    '<div class="box warn"><h3>요금제 단위 결합 목록은 확인 중입니다</h3>'
                    '<p>KT는 제휴 알뜰폰 사업자별로 결합 가능 요금제 목록을 공개하지 않습니다. 사업자 이름만으로 초저가·특화 요금제를 결합 가능하다고 표시하지 않기 위해, 요금제 단위 확인 문구가 있는 요금제만 기본 목록에 넣습니다(현재 0건).</p>'
@@ -1486,7 +1487,7 @@ def build_combine_detail(key):
 
   <section class="disclaimer">
     <div class="box"><h3>꼭 확인하세요</h3>
-      <p class="small">이 페이지의 결합 정보는 {LASTMOD} 기준 각 통신사·알뜰폰 공식 안내에서 확인한 사실만 담았습니다. 요금·혜택·결합 조건은 수시로 바뀌고, 같은 사업자라도 요금제별로 결합 대상이 다릅니다. 최종 결합 조건은 가입 전 각 통신사 공식 페이지와 해당 알뜰폰 사업자 고객센터에서 확인하세요.</p>
+      <p class="small">이 페이지의 결합 정보는 {COMB_DATE} 기준 각 통신사·알뜰폰 공식 안내에서 확인한 사실만 담았습니다. 요금·혜택·결합 조건은 수시로 바뀌고, 같은 사업자라도 요금제별로 결합 대상이 다릅니다. 최종 결합 조건은 가입 전 각 통신사 공식 페이지와 해당 알뜰폰 사업자 고객센터에서 확인하세요.</p>
     </div>
   </section>
 
@@ -1497,7 +1498,7 @@ def build_combine_detail(key):
     {relgrid_html('combine/' + key, prefix)}
   </nav>
 
-{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, footer_links=footer_links(prefix))}
+{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, combdate=COMB_DATE, footer_links=footer_links(prefix))}
 </main>"""
     kw = {'uplus': 'LG U+ 인터넷 결합 알뜰폰, LG U+ 인터넷 결합 요금제, 참 쉬운 가족 결합 알뜰폰, U+ 인터넷 결합, 알뜰폰 인터넷 결합, 알뜰폰 결합 요금제, 알뜰픽',
           'skb': 'SKT SK브로드밴드 인터넷 결합 알뜰폰, SK브로드밴드 알뜰한 결합, SKT 인터넷 결합 알뜰폰, SKB 인터넷 결합, 알뜰폰 인터넷 결합, 알뜰폰 결합 요금제, 알뜰픽',
@@ -1567,7 +1568,7 @@ def build_combine_hub():
     <span class="kicker">알뜰폰 인터넷 결합 · 집 인터넷별 공식 확인</span>
     <h1>알뜰폰 인터넷 결합 요금제 비교</h1>
     <p class="lead">집 인터넷이 LG U+·SKT·SKB·KT 중 어디든, 그 인터넷과 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제만 모았습니다. 인터넷 요금 할인 금액과 공식 최소 데이터 스펙, 제외 조건을 함께 확인하세요.</p>
-    <p class="hmeta">LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 요금제 확인 중 · {LASTMOD} 기준</p>
+    <p class="hmeta">LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 요금제 확인 중 · {COMB_DATE} 기준</p>
     <div class="ctabox"><a href="../#combine" data-ap-clk="combine">알뜰픽 앱 인터넷 결합 탭에서 찾기 →</a></div>
     {_xnav('combine', prefix)}
   </div>
@@ -1579,7 +1580,7 @@ def build_combine_hub():
   <section class="rules" aria-label="인터넷 통신사별 결합 조건 비교">
     <div class="box"><h3>SKT·SKB · LG U+ · KT 인터넷 결합 한눈에 비교</h3>
       {table}
-      <p class="small">각 통신사 공식 안내(확인일 {LASTMOD}) 기준. 약정 기간·가입 시점·명의 조건이 다르며, 최종 결합 조건은 가입 전 각 통신사 공식 페이지에서 확인하세요.</p>
+      <p class="small">각 통신사 공식 안내(확인일 {COMB_DATE}) 기준. 약정 기간·가입 시점·명의 조건이 다르며, 최종 결합 조건은 가입 전 각 통신사 공식 페이지에서 확인하세요.</p>
     </div>
   </section>
 
@@ -1601,7 +1602,7 @@ def build_combine_hub():
     {relgrid_html('combine', prefix)}
   </nav>
 
-{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, footer_links=footer_links(prefix))}
+{FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, combdate=COMB_DATE, footer_links=footer_links(prefix))}
 </main>"""
     kw = '알뜰폰 인터넷 결합, LG U+ 인터넷 결합 알뜰폰, SKT SK브로드밴드 인터넷 결합 알뜰폰, KT 인터넷 결합 알뜰폰, 알뜰한 결합, 참 쉬운 가족 결합, 알뜰폰 결합 요금제, 알뜰픽'
     return html_shell(title, desc, kw, anchor, 'index, follow', ld, prefix, body)

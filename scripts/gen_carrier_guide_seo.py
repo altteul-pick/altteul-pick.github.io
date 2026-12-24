@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-알뜰픽(altteul-pick.github.io) 통신사 45곳 개별 SEO 페이지 · 검색 유입용 가이드 5종 재생성 (2026-12-24)
+알뜰픽(altteul-pick.github.io) 통신사 45곳 개별 SEO 페이지 · 검색 유입용 가이드 5종 재생성 (2026-12-25)
   · index.html의 const DATA(현행 5,109건·45개사)를 읽어
     1) /carriers/{slug}/index.html — 통신사 45개사 개별 페이지
     2) /carriers/index.html — 45개사 허브(각 개별 페이지로 내부 링크)
@@ -39,6 +39,7 @@ g.COMBINE_SUBS['combine/kt'] = '요금제 단위 확인 중'
 
 LASTMOD = g.LASTMOD
 DATADATE = g.DATADATE
+COMB_DATE = getattr(g, 'COMB_DATE', '2026-12-24')
 ROWS = g.ROWS
 CARRIERS = g.CARRIERS
 NET_NAMES = g.NET_NAMES
@@ -167,7 +168,7 @@ def related_nav(cur_slug, prefix):
 
 
 def footer(prefix):
-    return g.FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, footer_links=g.footer_links(prefix))
+    return g.FOOTER_HTML.format(datadate=DATADATE, lastmod=LASTMOD, combdate=COMB_DATE, footer_links=g.footer_links(prefix))
 
 
 def plan_link_or_text(r, cap=46):
@@ -290,7 +291,7 @@ def build_carrier_page(ci):
     else:
         comb_ans = (f'현재 수집 데이터에서 {name} 요금제 중 요금제 단위로 공식 확인된 인터넷 결합 요금제는 없고, '
                     f'SK브로드밴드·KT·LG U+ 공식 제휴사 목록에도 없습니다. '
-                    f'결합 여부는 요금제별로 달라질 수 있으니 가입 전 {name} 고객센터에서 확인하세요 ({LASTMOD} 확인 기준).')
+                    f'결합 여부는 요금제별로 달라질 수 있으니 가입 전 {name} 고객센터에서 확인하세요 ({COMB_DATE} 확인 기준).')
     qa.append((f'{name} 요금제로 인터넷 결합이 되나요?', comb_ans))
 
     # 대표 데이터 구간 최저가
@@ -329,7 +330,7 @@ def build_carrier_page(ci):
       <div class="tile"><div class="tl">{esc(name)} 요금제</div><div class="tv">{n:,}개</div><div class="ts">최저 {won(minp)}원~</div></div>
       <div class="tile"><div class="tl">망 구성</div><div class="tv">{esc(NET_NAMES[main_net])}{'' if len(nets) == 1 else ' 중심'}</div><div class="ts">{esc(nets_short)}</div></div>
       <div class="tile"><div class="tl">평생요금제</div><div class="tv">{len(lifes):,}개</div><div class="ts">{'최저 ' + won(lifes[0][10]) + '원~' if lifes else '평생할인 표기 없음'}</div></div>
-      <div class="tile"><div class="tl">인터넷 결합 확인</div><div class="tv">{nc:,}개</div><div class="ts">요금제 단위 확인 · {LASTMOD}</div></div>
+      <div class="tile"><div class="tl">인터넷 결합 확인</div><div class="tv">{nc:,}개</div><div class="ts">요금제 단위 확인 · {COMB_DATE}</div></div>
     </div>
   </section>"""
 
@@ -889,7 +890,7 @@ def build_guide_bundle():
         '알뜰폰 인터넷 결합 · 공식 확인 기준',
         'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
         '집 인터넷이 SK브로드밴드·KT·LG U+ 중 어디든, 요금제 단위로 공식 결합이 확인된 알뜰폰 요금제와 통신사별 인터넷 요금 할인·신청 조건을 비교했습니다.',
-        f'LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 확인 중 · {LASTMOD} 기준',
+        f'LG U+ {nU:,}개 · SKT·SKB {nS:,}개 확인 · KT 확인 중 · {COMB_DATE} 기준',
         f'<a class="maincta" href="../../combine/" data-ap-clk="combine">인터넷 결합 요금제 전체 보기 →</a>', prefix)
 
     extra = f"""
@@ -905,7 +906,7 @@ def build_guide_bundle():
     <h2 class="sec-h2">SKT·SKB · LG U+ · KT 인터넷 결합 한눈에 비교</h2>
     <div class="box">
       {table}
-      <p class="small">각 통신사 공식 안내(확인일 {LASTMOD}) 기준. 약정 기간·가입 시점·명의 조건이 다르며, 최종 결합 조건은 가입 전 각 통신사 공식 페이지에서 확인하세요.</p>
+      <p class="small">각 통신사 공식 안내(확인일 {COMB_DATE}) 기준. 약정 기간·가입 시점·명의 조건이 다르며, 최종 결합 조건은 가입 전 각 통신사 공식 페이지에서 확인하세요.</p>
     </div>
   </section>
 
