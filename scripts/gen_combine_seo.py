@@ -15,6 +15,7 @@
 """
 import json, pathlib, html, re
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
@@ -22,6 +23,8 @@ BASE = 'https://altteul-pick.github.io/'
 LASTMOD = '2026-12-24'
 DATADATE = '2026-12-24'
 ASOF = '2026-12-24 04:30 KST'
+# sitemap.xml <lastmod> — 스크립트를 실제로 재생성한 날짜(KST). 매일 04:30 자동 갱신 때도 그날 날짜로 자동 반영된다.
+GEN_DATE = (datetime.now(timezone.utc) + timedelta(hours=9)).strftime('%Y-%m-%d')
 
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
            "%3Crect width='64' height='64' rx='14' fill='%232563EB'/%3E"
@@ -1039,6 +1042,11 @@ GUIDE_NAV = [
     ('guide', '알뜰폰 가이드', 'all', '총정리 허브'),
     ('guide/best-2026-12', '12월 최저가 총정리', 'all', '구간별 최저가'),
     ('guide/lifetime-vs-promo', '평생 vs 기간할인', 'all', '차이·계산법'),
+    ('guide/unlimited-plans', '무제한 요금제', 'all', '1·3·5·10Mbps'),
+    ('guide/budget-under-10k', '1만원 이하', 'all', '월 1만원 이하'),
+    ('guide/phone-plus-mvno', '자급제폰+알뜰폰', 'all', '24개월 총액'),
+    ('guide/dual-sim', 'eSIM·듀얼심', 'all', 'eSIM 요금제'),
+    ('guide/senior-plans', '효도폰·어르신', 'all', '통화 무제한'),
     ('guide/internet-bundle', '인터넷 결합 가이드', 'all', 'SK·KT·LG U+'),
     ('guide/self-activation', '셀프개통 체크리스트', 'all', '유심·eSIM·번호이동'),
 ]
@@ -1624,7 +1632,7 @@ def build_sitemap():
             pr, cf = '0.8', 'daily'
         else:
             pr, cf = '0.8', 'daily'
-        body.append(f'  <url>\n    <loc>{loc}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n    <changefreq>{cf}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n')
+        body.append(f'  <url>\n    <loc>{loc}</loc>\n    <lastmod>{GEN_DATE}</lastmod>\n    <changefreq>{cf}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n')
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(body) + '</urlset>\n'
     sm.write_text(xml, encoding='utf-8')
     return len(ordered)

@@ -1,0 +1,129 @@
+# 알뜰픽 (알픽, Altteul-Pick)
+
+> 알뜰폰(알뜰요금제) 요금제 5,109개·통신사 45개사를 한눈에 비교하는 무료 알뜰폰 최저가 사이트. 평생요금제·기간할인·데이터 무제한(QoS)·0원·유심 무료·eSIM·밀리의서재·OTT 제휴 등 조건별 최저가, 인터넷 결합(SK브로드밴드·KT·LG U+), 통신사 45곳별 최저가, 자급제폰 + 알뜰폰 조합, 알뜰폰 가이드를 제공합니다.
+
+사이트: https://altteul-pick.github.io/ · 언어: 한국어(ko-KR) · 요금 데이터 기준일: 2026-12-24 · 전체 사이트맵: https://altteul-pick.github.io/sitemap.xml (89 URL)
+
+## 데이터 범위 (2026-12-24 기준)
+
+- 알뜰폰 요금제: 통신사 45개사 · 요금제 5,109개 · 현재 월 최저 0원~ (통신사 표시 할인가, 페이백 미반영)
+- 평생할인 요금제 617개 · 기간할인 요금제 3,061개 · 데이터 무제한(QoS 포함) 3,539개 (1Mbps 1,425 · 3Mbps 1,002 · 5Mbps 876 · 10Mbps 141)
+- 0원 요금제 6개 · 월 1만 원 이하 2,103개 · 유심 무료 표기 1,129개 · eSIM 표기 506개
+- 자급제폰 시세·스펙 21종 (참고가 2026-12-22 공개 비교 기준, 쿠팡 파트너스 링크) — 메인 앱 `/#phones`, 조합 비교 `/guide/phone-plus-mvno/`
+- 인터넷 결합: LG U+ 요금제 단위 확인 443개 · SKT·SKB 65개 · KT 요금제 단위 확인 중
+- 갱신: 매일 04:30 KST 자동 수집·재생성 (요금·랜딩 페이지·sitemap·llms.txt) · 출처: 모요·세모통·알닷·폰비·우체국 알뜰폰·SK세븐모바일 공식·KT엠모바일 공식·각 사 공식 공개 데이터
+
+## 핵심 섹션 URL
+
+- 첫 화면(전체 요금제 비교 앱): https://altteul-pick.github.io/
+  - 자급제폰 시세·스펙 비교: https://altteul-pick.github.io/#phones
+- 인터넷 결합: https://altteul-pick.github.io/combine/
+  - LG U+ 참 쉬운 가족 결합: https://altteul-pick.github.io/combine/uplus/
+  - SKT·SKB 알뜰한 결합: https://altteul-pick.github.io/combine/skb/
+  - KT 인터넷–MVNO 결합(요금제 단위 확인 중, noindex): https://altteul-pick.github.io/combine/kt/
+- 통신사 45곳 최저가 허브: https://altteul-pick.github.io/carriers/
+  - 큰사람: https://altteul-pick.github.io/carriers/keunsaram/
+  - KG모바일: https://altteul-pick.github.io/carriers/kgmobile/
+  - 프리티: https://altteul-pick.github.io/carriers/freet/
+  - KT엠모바일: https://altteul-pick.github.io/carriers/ktmmobile/
+  - 쉐이크모바일: https://altteul-pick.github.io/carriers/shakemobile/
+  - A모바일: https://altteul-pick.github.io/carriers/amobile/
+  - 고고모바일: https://altteul-pick.github.io/carriers/gogomobile/
+  - 에이모바일: https://altteul-pick.github.io/carriers/emobile/
+  - 티플러스: https://altteul-pick.github.io/carriers/tplus/
+  - GME모바일: https://altteul-pick.github.io/carriers/gmemobile/
+  - 모나: https://altteul-pick.github.io/carriers/mona/
+  - 모빙: https://altteul-pick.github.io/carriers/mobing/
+  - 슈가모바일: https://altteul-pick.github.io/carriers/sugamobile/
+  - 아이즈모바일: https://altteul-pick.github.io/carriers/eyesmobile/
+  - 이지모바일: https://altteul-pick.github.io/carriers/egmobile/
+  - 스마텔: https://altteul-pick.github.io/carriers/smartel/
+  - 이야기모바일: https://altteul-pick.github.io/carriers/eyagi/
+  - 찬스모바일: https://altteul-pick.github.io/carriers/chansmobile/
+  - 핀다이렉트: https://altteul-pick.github.io/carriers/findirect/
+  - 시월모바일: https://altteul-pick.github.io/carriers/siwolmobile/
+  - 조이텔: https://altteul-pick.github.io/carriers/joytel/
+  - 토스모바일: https://altteul-pick.github.io/carriers/tossmobile/
+  - 인스모바일: https://altteul-pick.github.io/carriers/insmobile/
+  - 더원모바일: https://altteul-pick.github.io/carriers/theonemobile/
+  - WELL: https://altteul-pick.github.io/carriers/well/
+  - 위너스텔: https://altteul-pick.github.io/carriers/winnerstel/
+  - 마블링: https://altteul-pick.github.io/carriers/marbling/
+  - 아시아모바일: https://altteul-pick.github.io/carriers/asiamobile/
+  - 알비레오모바일: https://altteul-pick.github.io/carriers/albireomobile/
+  - 유니컴즈: https://altteul-pick.github.io/carriers/unicomz/
+  - 에스원안심모바일: https://altteul-pick.github.io/carriers/s1ansimmobile/
+  - 에르엘: https://altteul-pick.github.io/carriers/erel/
+  - LG헬로모바일: https://altteul-pick.github.io/carriers/hellomobile/
+  - SK세븐모바일: https://altteul-pick.github.io/carriers/sk7mobile/
+  - KB리브모바일: https://altteul-pick.github.io/carriers/kblivemobile/
+  - KCTV: https://altteul-pick.github.io/carriers/kctv/
+  - KT스카이라이프: https://altteul-pick.github.io/carriers/ktskylife/
+  - U+유모바일: https://altteul-pick.github.io/carriers/umobile/
+  - 비즈인모바일: https://altteul-pick.github.io/carriers/bizinmobile/
+  - 다날모바일: https://altteul-pick.github.io/carriers/danalmobile/
+  - 코로: https://altteul-pick.github.io/carriers/koro/
+  - U+공식온라인스토어: https://altteul-pick.github.io/carriers/uplusstore/
+  - SKT air: https://altteul-pick.github.io/carriers/sktair/
+  - KT: https://altteul-pick.github.io/carriers/kt/
+  - LG U+: https://altteul-pick.github.io/carriers/lgu/
+- 알뜰폰 가이드 허브: https://altteul-pick.github.io/guide/
+  - 12월 최저가 총정리 (구간별 최저가): https://altteul-pick.github.io/guide/best-2026-12/
+  - 평생 vs 기간할인 (차이·계산법): https://altteul-pick.github.io/guide/lifetime-vs-promo/
+  - 무제한 요금제 (1·3·5·10Mbps): https://altteul-pick.github.io/guide/unlimited-plans/
+  - 1만원 이하 (월 1만원 이하): https://altteul-pick.github.io/guide/budget-under-10k/
+  - 자급제폰+알뜰폰 (24개월 총액): https://altteul-pick.github.io/guide/phone-plus-mvno/
+  - eSIM·듀얼심 (eSIM 요금제): https://altteul-pick.github.io/guide/dual-sim/
+  - 효도폰·어르신 (통화 무제한): https://altteul-pick.github.io/guide/senior-plans/
+  - 인터넷 결합 가이드 (SK·KT·LG U+): https://altteul-pick.github.io/guide/internet-bundle/
+  - 셀프개통 체크리스트 (유심·eSIM·번호이동): https://altteul-pick.github.io/guide/self-activation/
+- 조건별 랜딩 페이지:
+  - SKT망 알뜰폰: https://altteul-pick.github.io/skt/
+  - KT망 알뜰폰: https://altteul-pick.github.io/kt/
+  - LG U+망 알뜰폰: https://altteul-pick.github.io/lgu/
+  - 평생요금제: https://altteul-pick.github.io/lifetime/
+  - 데이터 무제한(QoS): https://altteul-pick.github.io/unlimited/
+  - 5GB 이상: https://altteul-pick.github.io/5gb/
+  - 10GB 이상: https://altteul-pick.github.io/10gb/
+  - 15GB 이상: https://altteul-pick.github.io/15gb/
+  - 71GB(11GB+일2GB): https://altteul-pick.github.io/71gb/
+  - 100GB 이상: https://altteul-pick.github.io/100gb/
+  - 0원 요금제: https://altteul-pick.github.io/free/
+  - 유심 무료: https://altteul-pick.github.io/usim-free/
+  - eSIM 알뜰폰: https://altteul-pick.github.io/esim/
+  - 페이백·체감가: https://altteul-pick.github.io/payback/
+  - 밀리의서재: https://altteul-pick.github.io/millie/
+  - 지니뮤직: https://altteul-pick.github.io/genie/
+  - OTT 제휴: https://altteul-pick.github.io/ott/
+  - 편의점·카페: https://altteul-pick.github.io/convenience/
+  - 1Mbps 무제한: https://altteul-pick.github.io/1mbps/
+  - 3Mbps 무제한: https://altteul-pick.github.io/3mbps/
+  - 5Mbps 무제한: https://altteul-pick.github.io/5mbps/
+  - 10Mbps 무제한: https://altteul-pick.github.io/10mbps/
+  - 180GB 이상: https://altteul-pick.github.io/180gb/
+  - 5G 알뜰폰: https://altteul-pick.github.io/5g/
+  - LTE 알뜰폰: https://altteul-pick.github.io/lte/
+  - 통화 무제한: https://altteul-pick.github.io/unlimited-call/
+
+## 자주 묻는 질문 (FAQ)
+
+- Q: 알뜰픽은 어떤 사이트인가요?
+  A: 2026-12-24 기준 알뜰폰 통신사 45개사의 요금제 5,109개를 수집·중복 병합해 현재 월 요금, 할인 후 정가, 12개월 총액, 데이터·통화·QoS·제휴 혜택으로 비교하는 무료 알뜰폰 최저가 사이트입니다.
+- Q: 가장 싼 알뜰폰 요금제는?
+  A: 2026-12-24 기준 가장 낮은 현재 월 요금은 0원입니다. 0원 요금제는 6개이며, 할인 기간·조건·유심비는 요금제마다 다릅니다.
+- Q: 평생요금제와 기간할인 요금제의 차이는?
+  A: 평생요금제는 할인 기간 없이 같은 월 요금이 유지되는 표기 기준의 요금제이고, 기간할인 요금제는 6·12·24개월 등 할인 기간이 끝나면 정가로 오릅니다. 12·24·36개월 총액으로 비교해야 합니다.
+- Q: 알뜰폰 인터넷 결합은 어떻게 되나요?
+  A: SK브로드밴드(알뜰한 결합)·KT(인터넷–MVNO 이동전화 결합)·LG U+(참 쉬운 가족 결합) 모두 알뜰폰 결합 상품이 있으며, 할인은 알뜰폰이 아니라 인터넷 요금에서 빠집니다. 요금제 단위로 공식 확인된 요금제는 /combine/에서 볼 수 있습니다.
+- Q: 자급제폰과 알뜰폰을 같이 쓰면 얼마인가요?
+  A: 자급제폰 21종 참고가와 알뜰폰 요금제 조합의 24개월 총액을 /guide/phone-plus-mvno/에서 비교합니다. 24개월 총액 = 자급제폰 참고가 + 요금제 24개월 총액(할인 종료 후 정가·확인된 유심비 1회 포함).
+- Q: eSIM으로 개통할 수 있나요?
+  A: 요금제명에 eSIM이 표기된 알뜰폰 요금제는 506개입니다. eSIM 지원 여부·개통 방식은 기기와 통신사·요금제에 따라 다르므로 가입 전 공식 안내를 확인하세요.
+
+## 주의사항
+
+- 이 사이트의 모든 정보는 참고용이며 통신사·정부의 공식 자료가 아닙니다. 최종 요금·조건은 가입 전 각 통신사 공식 채널에서 확인하세요.
+- ‘현재 월 요금’은 통신사 표시 할인가(페이백 미반영)이고, ‘12개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다.
+- 자급제폰 참고가는 2026-12-22 공개 비교 기준 참고가이며 실제 결제 금액과 다를 수 있습니다. 쿠팡 링크가 있는 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
+- 결합 가능 여부·할인 금액은 통신사 공식 안내 기준이며, 요금제 단위 결합 여부는 가입 전 사업자 확인이 필요합니다. 알뜰픽은 통신사·플랫폼과 제휴 관계가 없습니다.
+- 네이버 검색 등록·서치어드바이저는 운영자가 직접 관리합니다.
