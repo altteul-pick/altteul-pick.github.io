@@ -1395,6 +1395,11 @@ body.ap-cmp-modal-on .ap-cmp-bar{opacity:0!important; visibility:hidden!importan
     <a href="guide/phone-plus-mvno/"><b><span class="dot all"></span>자급제폰+알뜰폰</b><span>24개월 총액</span></a>
     <a href="guide/dual-sim/"><b><span class="dot all"></span>eSIM·듀얼심</b><span>eSIM 요금제</span></a>
     <a href="guide/senior-plans/"><b><span class="dot all"></span>효도폰·어르신</b><span>통화 무제한</span></a>
+    <a href="guide/data-10gb/"><b><span class="dot all"></span>10GB~15GB 요금제</b><span>직장인·보통 사용량</span></a>
+    <a href="guide/data-100gb/"><b><span class="dot all"></span>100GB 이상 대용량</b><span>영상·핫스팟</span></a>
+    <a href="guide/5g-mvno/"><b><span class="dot all"></span>5G 알뜰폰</b><span>망·데이터·QoS</span></a>
+    <a href="guide/call-only/"><b><span class="dot all"></span>통화 위주·저용량</b><span>서브폰·업무용</span></a>
+    <a href="guide/under-20k/"><b><span class="dot all"></span>1만~2만원대</b><span>가성비 구간</span></a>
     <a href="guide/internet-bundle/"><b><span class="dot all"></span>인터넷 결합 가이드</b><span>SK·KT·LG U+</span></a>
     <a href="guide/self-activation/"><b><span class="dot all"></span>셀프개통 체크리스트</b><span>유심·eSIM·번호이동</span></a>
     </div>
@@ -3517,12 +3522,12 @@ const DATA = {"carriers":["큰사람","KG모바일","프리티","KT엠모바일"
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) return;
     try {
-      if (sessionStorage.getItem('altteul_sw_reloaded_20261225phones1') === '1') return;
-      sessionStorage.setItem('altteul_sw_reloaded_20261225phones1', '1');
+      if (sessionStorage.getItem('altteul_sw_reloaded_20261225seo3') === '1') return;
+      sessionStorage.setItem('altteul_sw_reloaded_20261225seo3', '1');
     } catch (e) { return; }
     window.location.reload();
   });
-  navigator.serviceWorker.register('/sw.js?v=20261225-phones1', { updateViaCache: 'none' })
+  navigator.serviceWorker.register('/sw.js?v=20261225-seo3', { updateViaCache: 'none' })
     .then(function(reg){ if (reg.update) reg.update().catch(function(){}); })
     .catch(function(){});
 })();

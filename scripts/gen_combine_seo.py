@@ -1048,6 +1048,11 @@ GUIDE_NAV = [
     ('guide/phone-plus-mvno', '자급제폰+알뜰폰', 'all', '24개월 총액'),
     ('guide/dual-sim', 'eSIM·듀얼심', 'all', 'eSIM 요금제'),
     ('guide/senior-plans', '효도폰·어르신', 'all', '통화 무제한'),
+    ('guide/data-10gb', '10GB~15GB 요금제', 'all', '직장인·보통 사용량'),
+    ('guide/data-100gb', '100GB 이상 대용량', 'all', '영상·핫스팟'),
+    ('guide/5g-mvno', '5G 알뜰폰', 'all', '망·데이터·QoS'),
+    ('guide/call-only', '통화 위주·저용량', 'all', '서브폰·업무용'),
+    ('guide/under-20k', '1만~2만원대', 'all', '가성비 구간'),
     ('guide/internet-bundle', '인터넷 결합 가이드', 'all', 'SK·KT·LG U+'),
     ('guide/self-activation', '셀프개통 체크리스트', 'all', '유심·eSIM·번호이동'),
 ]

@@ -2,7 +2,7 @@
 
 > 알뜰폰(알뜰요금제) 요금제 5,106개·통신사 45개사를 한눈에 비교하는 무료 알뜰폰 최저가 사이트. 평생요금제·기간할인·데이터 무제한(QoS)·0원·유심 무료·eSIM·밀리의서재·OTT 제휴 등 조건별 최저가, 인터넷 결합(SK브로드밴드·KT·LG U+), 통신사 45곳별 최저가, 자급제폰 + 알뜰폰 조합, 알뜰폰 가이드를 제공합니다.
 
-사이트: https://altteul-pick.github.io/ · 언어: 한국어(ko-KR) · 요금 데이터 기준일: 2026-12-25 · 전체 사이트맵: https://altteul-pick.github.io/sitemap.xml (89 URL)
+사이트: https://altteul-pick.github.io/ · 언어: 한국어(ko-KR) · 요금 데이터 기준일: 2026-12-25 · 전체 사이트맵: https://altteul-pick.github.io/sitemap.xml (94 URL)
 
 ## 데이터 범위 (2026-12-25 기준)
 
@@ -75,6 +75,11 @@
   - 자급제폰+알뜰폰 (24개월 총액): https://altteul-pick.github.io/guide/phone-plus-mvno/
   - eSIM·듀얼심 (eSIM 요금제): https://altteul-pick.github.io/guide/dual-sim/
   - 효도폰·어르신 (통화 무제한): https://altteul-pick.github.io/guide/senior-plans/
+  - 10GB~15GB 요금제 (직장인·보통 사용량): https://altteul-pick.github.io/guide/data-10gb/
+  - 100GB 이상 대용량 (영상·핫스팟): https://altteul-pick.github.io/guide/data-100gb/
+  - 5G 알뜰폰 (망·데이터·QoS): https://altteul-pick.github.io/guide/5g-mvno/
+  - 통화 위주·저용량 (서브폰·업무용): https://altteul-pick.github.io/guide/call-only/
+  - 1만~2만원대 (가성비 구간): https://altteul-pick.github.io/guide/under-20k/
   - 인터넷 결합 가이드 (SK·KT·LG U+): https://altteul-pick.github.io/guide/internet-bundle/
   - 셀프개통 체크리스트 (유심·eSIM·번호이동): https://altteul-pick.github.io/guide/self-activation/
 - 조건별 랜딩 페이지:

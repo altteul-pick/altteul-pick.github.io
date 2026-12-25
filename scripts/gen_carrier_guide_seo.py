@@ -484,10 +484,10 @@ def build_guide_hub():
     n_life = len(LIFE_ROWS)
     n_free = len(g.SUBS['free'][0])
     min_all = min(r[10] for r in ROWS)
-    title = '알뜰폰 가이드 — 요금제 선택·무제한·1만원 이하·자급제폰 조합·인터넷 결합 총정리 | 알뜰픽'
+    title = '알뜰폰 가이드 — 요금제 선택·무제한·1만원 이하·10GB·100GB·5G·자급제폰 조합·인터넷 결합 총정리 | 알뜰픽'
     desc = (f'알뜰폰 요금제 {len(ROWS):,}개·{len(CARRIERS)}개사를 {DATADATE} 기준으로 정리한 가이드. '
-            f'2026년 12월 최저가 총정리, 평생요금제 vs 기간할인, 무제한(QoS) 속도별, 1만 원 이하, 자급제폰+알뜰폰 조합, eSIM·듀얼심, 효도폰, 인터넷 결합, 셀프개통 체크리스트.')
-    keywords = '알뜰폰 가이드, 알뜰폰 요금제 추천, 알뜰폰 최저가, 알뜰폰 평생요금제, 알뜰폰 무제한, 1만원 이하 알뜰폰, 자급제폰 알뜰폰, eSIM 알뜰폰, 효도폰 요금제, 알뜰폰 인터넷 결합, 알뜰폰 셀프개통, 알뜰픽'
+            f'2026년 12월 최저가 총정리, 평생요금제 vs 기간할인, 무제한(QoS) 속도별, 1만 원 이하, 1만~2만원대, 10GB~15GB, 100GB 이상, 5G, 통화 무제한 저용량, 자급제폰+알뜰폰 조합, eSIM·듀얼심, 효도폰, 인터넷 결합, 셀프개통 체크리스트.')
+    keywords = '알뜰폰 가이드, 알뜰폰 요금제 추천, 알뜰폰 최저가, 알뜰폰 평생요금제, 알뜰폰 무제한, 1만원 이하 알뜰폰, 2만원대 알뜰폰, 알뜰폰 10GB, 알뜰폰 15GB, 알뜰폰 100GB, 5G 알뜰폰, 자급제폰 알뜰폰, eSIM 알뜰폰, 효도폰 요금제, 알뜰폰 인터넷 결합, 알뜰폰 셀프개통, 알뜰픽'
     qa = [
         ('알뜰폰 요금제를 고를 때 무엇을 먼저 봐야 하나요?',
          '데이터 사용량 구간(5GB·10GB·15GB·100GB 등)과 통화량을 정하고, 할인 기간이 끝난 뒤 정가와 12개월 총액을 비교하는 것이 먼저입니다. '
@@ -516,6 +516,16 @@ def build_guide_hub():
          f'eSIM 표기 요금제 {len(ESIM_ROWS):,}개를 데이터 구간·통신사별로 비교. eSIM 무료 혜택과 듀얼심 구성·개통 체크리스트.'),
         ('senior-plans', '어르신·효도폰 알뜰폰 요금제 — 통화 무제한·소량 데이터',
          f'통화 무제한 요금제 중 데이터 1GB 이하 최저가와 데이터 없음(통화만)·3GB·5GB 구간별 최저가. 효도폰 체크리스트.'),
+        ('data-10gb', '10GB~15GB 알뜰폰 요금제 최저가 — 직장인·보통 사용량',
+         f'데이터 10~15GB 요금제 {len([r for r in ROWS if 10 <= r[5] <= 15]):,}개를 10·11·12·15GB 구간과 통화·QoS·평생할인별로 비교.'),
+        ('data-100gb', '100GB 이상 대용량 알뜰폰 요금제 — 5Mbps·10Mbps QoS 비교',
+         f'데이터 100GB 이상 요금제 {len([r for r in ROWS if r[5] >= 100]):,}개를 100~200GB 구간·5G/LTE·QoS 속도별로 비교. 영상·핫스팟용.'),
+        ('5g-mvno', '5G 알뜰폰 요금제 최저가 총정리 — 망·데이터·QoS 비교',
+         f'5G 알뜰폰 요금제 {len([r for r in ROWS if r[2] == 1]):,}개를 SKT·KT·LG U+ 망과 데이터 구간·QoS별로 비교.'),
+        ('call-only', '통화 무제한 저용량 알뜰폰 — 서브폰·업무용 최저가',
+         f'통화 무제한·데이터 3GB 이하 요금제 {len([r for r in ROWS if r[9] == 1 and 0 < r[5] <= 3]):,}개를 500MB·1GB·2GB·3GB 구간별로 비교. 서브폰·업무용.'),
+        ('under-20k', '월 1만~2만원대 알뜰폰 요금제 최저가 — 데이터 구간별',
+         f'현재 월 10,001~20,000원 요금제 {len([r for r in ROWS if 10001 <= r[10] <= 20000]):,}개를 가격대·데이터 구간별로 정리.'),
         ('internet-bundle', 'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
          f'LG U+ 요금제 단위 확인 {len(COMB["uplus"]["strict"]):,}개 · SKT·SKB {len(COMB["skb"]["strict"]):,}개 · KT 확인 중. 통신사별 할인 금액과 조건 비교.'),
         ('self-activation', '알뜰폰 번호이동·eSIM·유심 셀프개통 체크리스트',
@@ -541,7 +551,7 @@ def build_guide_hub():
         '<span aria-current="page">알뜰폰 가이드</span>',
         '알뜰폰 가이드 · 비교 총정리',
         '알뜰폰 가이드 · 비교 총정리',
-        '요금제 선택, 2026년 12월 최저가, 평생요금제와 기간할인의 차이, 무제한(QoS)·1만 원 이하·자급제폰 조합·eSIM·효도폰, 인터넷 결합, 번호이동·eSIM·유심 셀프개통까지 한 곳에 정리했습니다.',
+        '요금제 선택, 2026년 12월 최저가, 평생요금제와 기간할인의 차이, 무제한(QoS)·1만 원 이하·1만~2만원대·10GB~15GB·100GB 이상·5G·통화 무제한 저용량·자급제폰 조합·eSIM·효도폰, 인터넷 결합, 번호이동·eSIM·유심 셀프개통까지 한 곳에 정리했습니다.',
         f'요금제 {len(ROWS):,}개 · 통신사 {len(CARRIERS)}개사 · {DATADATE} 기준',
         f'<a class="maincta" href="{prefix}" data-ap-clk="guide">알뜰픽 메인 앱에서 전체 요금제 비교하기 →</a>', prefix)
 
@@ -556,7 +566,7 @@ def build_guide_hub():
   </section>
 
   <section class="intro" aria-label="가이드 소개">
-    <p><b>알뜰픽 가이드</b>는 알뜰폰 요금제를 고를 때 필요한 비교 기준을 실제 수집 데이터({DATADATE} 기준 {len(ROWS):,}개·{len(CARRIERS)}개사)로 정리한 페이지입니다. 아래 {len(guide_cards)}편 가이드에서 최저가, 평생·기간할인 계산법, 무제한(QoS) 속도별 최저가, 1만 원 이하, 자급제폰 조합, eSIM·듀얼심, 효도폰, 인터넷 결합, 셀프개통을 차례로 확인하세요.</p>
+    <p><b>알뜰픽 가이드</b>는 알뜰폰 요금제를 고를 때 필요한 비교 기준을 실제 수집 데이터({DATADATE} 기준 {len(ROWS):,}개·{len(CARRIERS)}개사)로 정리한 페이지입니다. 아래 {len(guide_cards)}편 가이드에서 최저가, 평생·기간할인 계산법, 무제한(QoS) 속도별 최저가, 1만 원 이하·1만~2만원대, 10GB~15GB·100GB 이상·5G, 통화 무제한 저용량, 자급제폰 조합, eSIM·듀얼심, 효도폰, 인터넷 결합, 셀프개통을 차례로 확인하세요.</p>
   </section>
 
   <section id="guides"><h2 class="sec-h2">알뜰폰 가이드 {len(guide_cards)}편</h2>
@@ -1842,6 +1852,703 @@ def build_guide_senior():
     return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
 
 
+# ---------- 신규 가이드 11: /guide/data-10gb/ ----------
+def build_guide_data10():
+    gslug = 'guide/data-10gb'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    rs = sorted([r for r in ROWS if 10 <= r[5] <= 15], key=g.sortkey)
+    n = len(rs); best = rs[0]; n_car = len({r[0] for r in rs})
+    life_rows = sorted([r for r in rs if g.is_life(r)], key=g.sortkey)
+    n_life = len(life_rows); life_best = life_rows[0] if life_rows else None
+    n_unlim = len([r for r in rs if r[9] == 1]); n_qos = len([r for r in rs if r[6] >= 0])
+
+    bands = [('10GB ~ 11GB', lambda r: 10 <= r[5] < 11), ('11GB ~ 12GB', lambda r: 11 <= r[5] < 12),
+             ('12GB ~ 15GB 미만', lambda r: 12 <= r[5] < 15), ('15GB', lambda r: r[5] == 15)]
+    t1 = []
+    for label, fn in bands:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t1.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    conds = [('통화 무제한', lambda r: r[9] == 1), ('통화 분 제공(제한)', lambda r: r[9] != 1),
+             ('QoS 있음(소진 후 속도 제한)', lambda r: r[6] >= 0), ('QoS 없음(소진 후 과금·차단)', lambda r: r[6] < 0),
+             ('평생할인', g.is_life),
+             ('기간할인', lambda r: (not g.is_life(r)) and r[11] not in (-1, 0) and r[12] > r[10])]
+    t2 = []
+    for label, fn in conds:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t2.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    t3 = []
+    for ni in range(3):
+        br = sorted([r for r in rs if r[1] == ni], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t3.append(f'<tr><th>{NET_NAMES[ni]}</th><td>{len(br):,}개</td><td>{len({r[0] for r in br})}개사</td>'
+                  f'<td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td></tr>')
+
+    top = rs[:10]
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    life_top = life_rows[:5]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(life_top))
+    best15 = sorted([r for r in rs if r[5] == 15], key=g.sortkey)[0]
+
+    qa = [
+        ('10GB~15GB 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATADATE} 기준 수집 요금제 {len(ROWS):,}개 중 데이터 10GB~15GB 구간 요금제는 {n:,}개(통신사 {n_car}개사)입니다. '
+         f'이 중 평생할인은 {n_life:,}개, 통화 무제한은 {n_unlim:,}개, 데이터 소진 후 QoS 속도 제한이 있는 요금제는 {n_qos:,}개입니다.'),
+        ('10GB~15GB 구간 최저가는 얼마인가요?',
+         f'{DATADATE} 기준 현재 월 요금이 가장 낮은 요금제는 {CARRIERS[best[0]]} {best[3]}({best[4]}) 월 {won(best[10])}원입니다. '
+         f'다만 기간할인 요금제는 할인 기간이 끝나면 정가로 오르므로 12개월 총액 {won(g.total_for(best, 12))}원, 24개월 총액 {won(g.total_for(best, 24))}원을 함께 확인하세요. '
+         f'15GB 요금제 중 최저가는 {CARRIERS[best15[0]]} {best15[3]} 월 {won(best15[10])}원입니다.'),
+        ('10GB~15GB면 어떤 사용량에 맞나요?',
+         '매일 영상 30분~1시간, 지도·메신저·음악을 꾸준히 쓰는 직장인·보통 사용량에 맞는 구간입니다. '
+         '데이터를 다 쓰면 속도가 제한(QoS)되는 요금제와 추가 과금(22.53원/MB 등)되는 요금제가 있으니 소진 후 조건을 확인하고, 핫스팟(테더링)이 필요한지도 함께 보세요.'),
+        ('통화 무제한과 통화 300분 요금제는 어떻게 다른가요?',
+         f'10GB~15GB 구간 {n:,}개 중 음성 통화가 무제한인 요금제는 {n_unlim:,}개, 통화 분수가 정해진 요금제는 {n - n_unlim:,}개입니다. '
+         '통화를 많이 한다면 통화 무제한 요금제를, 데이터 위주라면 통화 분수가 있어도 저렴한 요금제가 유리할 수 있습니다.'),
+        ('10GB~15GB 평생할인 요금제 최저가는?',
+         (f'평생할인 요금제는 {n_life:,}개이고, 가장 싼 요금제는 {CARRIERS[life_best[0]]} {life_best[3]}({life_best[4]}) 월 {won(life_best[10])}원입니다. '
+          f'평생할인은 할인 기간 없이 같은 월 요금이 유지되는 표기 기준의 요금제입니다.' if life_best else '수집 데이터에는 없습니다.')),
+    ]
+    title = '10GB~15GB 알뜰폰 요금제 최저가 비교 — 직장인·보통 사용량 | 알뜰픽'
+    desc = (f'데이터 10GB~15GB 알뜰폰 요금제 {n:,}개({n_car}개사)를 10·11·12·15GB 구간과 통화·QoS·평생할인별로 정리. '
+            f'{DATADATE} 기준 최저 {won(best[10])}원부터 12·24개월 총액으로 비교합니다.')
+    keywords = ('알뜰폰 10GB, 알뜰폰 15GB, 10GB 요금제, 15GB 요금제, 알뜰폰 10GB 추천, 알뜰폰 15GB 추천, 직장인 알뜰폰, '
+                '보통 사용량 알뜰폰, 알뜰폰 최저가, 알뜰요금제, 알뜰픽')
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '10GB~15GB 알뜰폰 요금제', 'item': anchor},
+    ], qa, kind='WebPage', extra=carrier_itemlist(anchor, top, 'top10', '10GB~15GB 알뜰폰 최저가'), date=GEN_DATE)
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">10GB~15GB</span>',
+        '10GB~15GB · 직장인·보통 사용량',
+        '10GB~15GB 알뜰폰 요금제 최저가 비교',
+        f'데이터 10GB~15GB 구간 알뜰폰 요금제 {n:,}개를 10·11·12·15GB 구간과 통화·QoS·평생할인 조건별로 정리했습니다. '
+        f'직장인·보통 사용량에 맞는 요금제를 12·24개월 총액으로 비교하세요.',
+        f'10GB~15GB {n:,}개 · {n_car}개사 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../10gb/" data-ap-clk="guide">10GB 이상 전체 요금제 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">10GB~15GB 요금제</div><div class="tv">{n:,}개</div><div class="ts">{n_car}개사 · 최저 {won(best[10])}원~</div></div>
+      <div class="tile"><div class="tl">15GB 요금제</div><div class="tv">{len([r for r in rs if r[5] == 15]):,}개</div><div class="ts">최저 {won(best15[10])}원~</div></div>
+      <div class="tile"><div class="tl">평생할인</div><div class="tv">{n_life:,}개</div><div class="ts">{("최저 " + won(life_best[10]) + "원~") if life_best else "—"}</div></div>
+      <div class="tile"><div class="tl">통화 무제한</div><div class="tv">{n_unlim:,}개</div><div class="ts">QoS 있음 {n_qos:,}개</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="10GB~15GB 요금제 고르기">
+    <p><b>10GB~15GB 알뜰폰 요금제</b>는 전체 수집 요금제 {len(ROWS):,}개의 약 {pct(n, len(ROWS))}%를 차지하는 보통 사용량 구간입니다. 15GB 요금제가 {len([r for r in rs if r[5] == 15]):,}개로 가장 많고, 10GB·11GB·12GB 요금제도 함께 있습니다.</p>
+    <p><b>비교 기준</b> — ‘현재 월 요금’은 통신사 표시 할인가(페이백 미반영)이고, 기간할인 요금제는 할인 기간이 끝나면 정가로 오릅니다. ‘12·24개월 총액’은 할인 기간은 현재 월 요금, 할인 종료 후는 정가로 합산하고 확인된 유심비(1회)를 더한 값입니다.</p>
+  </section>
+
+  <section id="band-table"><h2 class="sec-h2">데이터 용량별 요금제 수와 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>데이터 구간</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t1)}</tbody></table></div>
+  </section>
+
+  <section id="cond-table"><h2 class="sec-h2">통화·QoS·할인 방식별 최저가</h2>
+    <p class="note">같은 10GB~15GB 구간에서도 통화 제공량과 데이터 소진 후 조건(QoS 속도 제한 또는 과금), 할인 방식에 따라 실제 부담이 달라집니다.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>조건</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t2)}</tbody></table></div>
+  </section>
+
+  <section id="net-table"><h2 class="sec-h2">통신망별 10GB~15GB 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>통신망</th><th>요금제 수</th><th>통신사 수</th><th>최저 월 요금</th></tr></thead>
+    <tbody>{''.join(t3)}</tbody></table></div>
+  </section>
+
+  <section id="top-data10"><h2 class="sec-h2">10GB~15GB 알뜰폰 최저가 TOP {len(top)}</h2>
+    <p class="note">데이터 10GB~15GB 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서입니다. 전체는 <a href="../../10gb/">10GB 이상 페이지</a>와 <a href="../../15gb/">15GB 이상 페이지</a>에서 볼 수 있습니다.</p>
+    <div class="plist" role="list" aria-label="10GB~15GB 알뜰폰 최저가">{cards}</div>
+  </section>
+
+  <section id="top-data10-life"><h2 class="sec-h2">10GB~15GB 평생할인 최저가 TOP {len(life_top)}</h2>
+    <p class="note">할인 기간이 없어 요금이 유지되는 평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서입니다. 평생할인과 기간할인의 계산법은 <a href="../lifetime-vs-promo/">평생요금제 vs 기간할인 가이드</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="10GB~15GB 평생할인 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">10GB~15GB 요금제는 데이터 소진 후 QoS 속도 제한과 추가 과금(22.53원/MB 등) 조건이 요금제마다 다르고, 기간할인은 할인 종료 후 정가로 오릅니다. 데이터·요금 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 신규 가이드 12: /guide/data-100gb/ ----------
+def build_guide_data100():
+    gslug = 'guide/data-100gb'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    rs = sorted([r for r in ROWS if r[5] >= 100], key=g.sortkey)
+    n = len(rs); best = rs[0]; n_car = len({r[0] for r in rs})
+    life_rows = sorted([r for r in rs if g.is_life(r)], key=g.sortkey)
+    n_life = len(life_rows); life_best = life_rows[0] if life_rows else None
+    n_5g = len([r for r in rs if r[2] == 1]); n_lte = len([r for r in rs if r[2] == 0])
+    q5 = len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == '5Mbps'])
+    q10 = len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == '10Mbps'])
+
+    bands = [('100GB ~ 120GB', lambda r: 100 <= r[5] < 120), ('120GB ~ 150GB', lambda r: 120 <= r[5] < 150),
+             ('150GB ~ 180GB', lambda r: 150 <= r[5] < 180), ('180GB ~ 200GB', lambda r: 180 <= r[5] < 200),
+             ('200GB 이상', lambda r: r[5] >= 200)]
+    t1 = []
+    for label, fn in bands:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t1.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    conds = [('QoS 5Mbps', lambda r: r[6] >= 0 and g.QOS[r[6]] == '5Mbps'),
+             ('QoS 10Mbps', lambda r: r[6] >= 0 and g.QOS[r[6]] == '10Mbps'),
+             ('그 외 QoS(3Mbps 이하)', lambda r: r[6] >= 0 and g.QOS[r[6]] not in ('5Mbps', '10Mbps')),
+             ('전체 무제한(QoS 없음)', lambda r: r[6] < 0 and r[5] >= 9999),
+             ('QoS 없음(소진 후 과금·차단)', lambda r: r[6] < 0 and r[5] < 9999),
+             ('평생할인', g.is_life)]
+    t2 = []
+    for label, fn in conds:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t2.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    t3 = []
+    for label, fn in [('LTE', lambda r: r[2] == 0), ('5G', lambda r: r[2] == 1), ('기타', lambda r: r[2] == 2)]:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t3.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+
+    top = rs[:10]
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    life_top = life_rows[:5]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(life_top))
+
+    qa = [
+        ('100GB 이상 대용량 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATADATE} 기준 데이터 100GB 이상 알뜰폰 요금제는 {n:,}개(통신사 {n_car}개사)입니다. '
+         f'이 중 5G 요금제가 {n_5g:,}개, LTE가 {n_lte:,}개이고, QoS 5Mbps 요금제가 {q5:,}개, 10Mbps가 {q10:,}개입니다.'),
+        ('100GB 이상 최저가는 얼마인가요?',
+         f'{DATADATE} 기준 현재 월 요금이 가장 낮은 요금제는 {CARRIERS[best[0]]} {best[3]}({best[4]}) 월 {won(best[10])}원입니다. '
+         f'다만 기간할인이면 할인 종료 후 정가로 오르므로 12개월 총액 {won(g.total_for(best, 12))}원, 24개월 총액 {won(g.total_for(best, 24))}원을 함께 확인하세요.'),
+        ('QoS 5Mbps와 10Mbps는 얼마나 다른가요?',
+         '데이터를 다 쓴 뒤에도 계속 쓸 수 있는 속도입니다. 5Mbps는 SD 화질 영상·메신저·웹서핑이 가능한 수준, 10Mbps는 HD 영상 스트리밍이나 핫스팟 공유가 더 수월한 수준입니다. '
+         f'100GB 이상에서 5Mbps 요금제는 {q5:,}개, 10Mbps 요금제는 {q10:,}개이며 10Mbps가 월 요금이 더 높은 편입니다.'),
+        ('100GB 이상 평생할인 요금제 최저가는?',
+         (f'평생할인 요금제는 {n_life:,}개이고, 가장 싼 요금제는 {CARRIERS[life_best[0]]} {life_best[3]}({life_best[4]}) 월 {won(life_best[10])}원입니다. '
+          f'대용량은 기간할인 요금제의 첫 달·할인 기간 가격이 낮게 보이는 경우가 많아 정가와 12·24개월 총액을 꼭 비교하세요.' if life_best else '수집 데이터에는 없습니다.')),
+        ('100GB를 다 쓰면 어떻게 되나요?',
+         '요금제마다 다릅니다. QoS 요금제는 정해진 속도(1·3·5·10Mbps 등)로 계속 쓸 수 있고, QoS가 없는 요금제는 추가 과금(예: 22.53원/MB)되거나 차단될 수 있습니다. '
+         '핫스팟(테더링)·데이터쉐어링 제공 여부도 요금제별로 다르니 신청 전 공식 안내를 확인하세요.'),
+    ]
+    title = '100GB 이상 대용량 알뜰폰 요금제 최저가 — 5Mbps·10Mbps QoS 비교 | 알뜰픽'
+    desc = (f'데이터 100GB 이상 대용량 알뜰폰 요금제 {n:,}개({n_car}개사)를 100~200GB 구간·5G/LTE·QoS 속도별로 비교. '
+            f'{DATADATE} 기준 최저 {won(best[10])}원부터 12·24개월 총액으로 정리합니다.')
+    keywords = ('100GB 알뜰폰, 알뜰폰 100GB, 알뜰폰 대용량 요금제, 100GB 요금제 추천, 알뜰폰 무제한, 알뜰폰 QoS, 5Mbps 무제한, 10Mbps 무제한, '
+                '영상용 알뜰폰, 핫스팟 알뜰폰, 알뜰폰 최저가, 알뜰픽')
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '100GB 이상 대용량 알뜰폰', 'item': anchor},
+    ], qa, kind='WebPage', extra=carrier_itemlist(anchor, top, 'top10', '100GB 이상 대용량 최저가'), date=GEN_DATE)
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">100GB 이상</span>',
+        '100GB 이상 · 영상·핫스팟용 대용량',
+        '100GB 이상 대용량 알뜰폰 요금제 최저가',
+        f'데이터 100GB 이상 알뜰폰 요금제 {n:,}개를 100~200GB 구간과 5G/LTE, QoS 속도별로 정리했습니다. '
+        f'영상 스트리밍·핫스팟에 맞는 대용량 요금제를 12·24개월 총액으로 비교하세요.',
+        f'100GB 이상 {n:,}개 · {n_car}개사 · 5G {n_5g:,}개 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../100gb/" data-ap-clk="guide">100GB 이상 전체 요금제 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">100GB 이상</div><div class="tv">{n:,}개</div><div class="ts">{n_car}개사 · 최저 {won(best[10])}원~</div></div>
+      <div class="tile"><div class="tl">QoS 5Mbps</div><div class="tv">{q5:,}개</div><div class="ts">대용량 대표 속도</div></div>
+      <div class="tile"><div class="tl">QoS 10Mbps</div><div class="tv">{q10:,}개</div><div class="ts">HD 영상·핫스팟 유리</div></div>
+      <div class="tile"><div class="tl">평생할인</div><div class="tv">{n_life:,}개</div><div class="ts">{("최저 " + won(life_best[10]) + "원~") if life_best else "—"}</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="100GB 이상 요금제 고르기">
+    <p><b>100GB 이상 대용량 알뜰폰 요금제</b>는 {n:,}개로 전체의 약 {pct(n, len(ROWS))}%입니다. 대부분( {q5 + q10:,}개)이 데이터 소진 후 일정 속도로 계속 쓰는 QoS 요금제이고, 5Mbps가 {q5:,}개로 가장 많습니다.</p>
+    <p><b>비교 기준</b> — ‘현재 월 요금’은 통신사 표시 할인가(페이백 미반영)이고, 기간할인 요금제는 할인 기간이 끝나면 정가로 오릅니다. ‘12·24개월 총액’은 할인 기간은 현재 월 요금, 할인 종료 후는 정가로 합산하고 확인된 유심비(1회)를 더한 값입니다.</p>
+  </section>
+
+  <section id="band-table"><h2 class="sec-h2">100GB 이상 데이터 구간별 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>데이터 구간</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t1)}</tbody></table></div>
+  </section>
+
+  <section id="qos-table"><h2 class="sec-h2">QoS 속도·할인 방식별 최저가</h2>
+    <p class="note">데이터 소진 후 속도(QoS)와 할인 방식에 따라 같은 100GB 이상에서도 월 요금 차이가 큽니다. QoS 1·3·5·10Mbps 비교는 <a href="../unlimited-plans/">무제한 요금제 가이드</a>를 참고하세요.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>조건</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t2)}</tbody></table></div>
+  </section>
+
+  <section id="tech-table"><h2 class="sec-h2">LTE·5G별 100GB 이상 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>방식</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t3)}</tbody></table></div>
+  </section>
+
+  <section id="top-data100"><h2 class="sec-h2">100GB 이상 대용량 알뜰폰 최저가 TOP {len(top)}</h2>
+    <p class="note">데이터 100GB 이상 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서입니다. 전체는 <a href="../../100gb/">100GB 이상 페이지</a>에서 볼 수 있습니다.</p>
+    <div class="plist" role="list" aria-label="100GB 이상 대용량 최저가">{cards}</div>
+  </section>
+
+  <section id="top-data100-life"><h2 class="sec-h2">100GB 이상 평생할인 최저가 TOP {len(life_top)}</h2>
+    <p class="note">할인 기간이 없어 요금이 유지되는 평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서입니다. 평생할인과 기간할인의 계산법은 <a href="../lifetime-vs-promo/">평생요금제 vs 기간할인 가이드</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="100GB 이상 평생할인 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">100GB 이상 대용량 요금제는 기간할인(할인 종료 후 정가 인상)이 많고, 데이터 소진 후 QoS 속도·추가 과금·핫스팟(테더링) 지원 여부가 요금제마다 다릅니다. 데이터·요금 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 신규 가이드 13: /guide/5g-mvno/ ----------
+def build_guide_5g():
+    gslug = 'guide/5g-mvno'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    rs = sorted([r for r in ROWS if r[2] == 1], key=g.sortkey)
+    n = len(rs); best = rs[0]; n_car = len({r[0] for r in rs})
+    life_rows = sorted([r for r in rs if g.is_life(r)], key=g.sortkey)
+    n_life = len(life_rows); life_best = life_rows[0] if life_rows else None
+    n_unlim = len([r for r in rs if r[9] == 1]); n_lte = len([r for r in ROWS if r[2] == 0])
+
+    t1 = []
+    for ni in range(3):
+        br = sorted([r for r in rs if r[1] == ni], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]; bl = [r for r in br if g.is_life(r)]
+        t1.append(f'<tr><th>{NET_NAMES[ni]}</th><td>{len(br):,}개</td><td>{len({r[0] for r in br})}개사</td>'
+                  f'<td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{len(bl):,}개</td><td>{won(g.total_for(b, 12))}원</td></tr>')
+    bands = [('10GB 미만', lambda r: r[5] < 10), ('10GB ~ 15GB', lambda r: 10 <= r[5] < 15), ('15GB ~ 30GB', lambda r: 15 <= r[5] < 30),
+             ('30GB ~ 50GB', lambda r: 30 <= r[5] < 50), ('50GB ~ 100GB', lambda r: 50 <= r[5] < 100),
+             ('100GB ~ 150GB', lambda r: 100 <= r[5] < 150), ('150GB 이상', lambda r: r[5] >= 150)]
+    t2 = []
+    for label, fn in bands:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t2.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    qconds = [('QoS 1Mbps', '1Mbps'), ('QoS 3Mbps', '3Mbps'), ('QoS 5Mbps', '5Mbps'), ('QoS 10Mbps', '10Mbps')]
+    t3 = []
+    for label, sp in qconds:
+        br = sorted([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == sp], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t3.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td></tr>')
+    br = sorted([r for r in rs if r[6] < 0], key=g.sortkey)
+    if br:
+        b = br[0]
+        t3.append(f'<tr><th>QoS 없음(소진 후 과금·차단)</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td></tr>')
+
+    top = rs[:10]
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    life_top = life_rows[:5]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(life_top))
+
+    qa = [
+        ('5G 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATADATE} 기준 5G 알뜰폰 요금제는 {n:,}개(통신사 {n_car}개사)입니다. LTE 요금제 {n_lte:,}개에 이어 많은 비중을 차지하며, '
+         f'LG U+망 {len([r for r in rs if r[1] == 2]):,}개, KT망 {len([r for r in rs if r[1] == 1]):,}개, SKT망 {len([r for r in rs if r[1] == 0]):,}개 순입니다.'),
+        ('5G 알뜰폰 최저가는 얼마인가요?',
+         f'{DATADATE} 기준 현재 월 요금이 가장 낮은 5G 요금제는 {CARRIERS[best[0]]} {best[3]}({best[4]}) 월 {won(best[10])}원입니다. '
+         f'5G 요금제는 할인 기간이 정해진 기간할인 요금제가 많으므로 12개월 총액 {won(g.total_for(best, 12))}원과 할인 후 정가를 함께 확인하세요.'),
+        ('5G 알뜰폰과 LTE 알뜰폰은 무엇이 다른가요?',
+         '5G 요금제는 5G 망에서 동작하는 요금제로, 같은 가격대에서 데이터 제공량이 큰 경우가 많습니다. 다만 체감 속도는 쓰는 지역의 5G 커버리지와 주파수에 좌우되고, '
+         '5G 요금제를 고르면 5G를 지원하는 자급제폰이 필요합니다. 데이터 사용량만 크다면 LTE 대용량 요금제가 더 저렴할 수 있습니다.'),
+        ('5G에도 QoS(데이터 소진 후 속도 제한)가 있나요?',
+         f'있습니다. 5G 요금제 {n:,}개 중 QoS 1Mbps {len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == "1Mbps"]):,}개, 3Mbps {len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == "3Mbps"]):,}개, '
+         f'5Mbps {len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == "5Mbps"]):,}개, 10Mbps {len([r for r in rs if r[6] >= 0 and g.QOS[r[6]] == "10Mbps"]):,}개입니다. 속도별 차이는 무제한 요금제 가이드에서 확인하세요.'),
+        ('5G 평생할인 요금제 최저가는?',
+         (f'5G 평생할인 요금제는 {n_life:,}개이고, 가장 싼 요금제는 {CARRIERS[life_best[0]]} {life_best[3]}({life_best[4]}) 월 {won(life_best[10])}원입니다. '
+          f'평생할인은 할인 기간이 없어 같은 월 요금이 유지되는 표기 기준의 요금제입니다.' if life_best else '수집 데이터에는 없습니다.')),
+    ]
+    title = '5G 알뜰폰 요금제 최저가 총정리 — SKT·KT·LG U+망·데이터별 비교 | 알뜰픽'
+    desc = (f'5G 알뜰폰 요금제 {n:,}개({n_car}개사)를 SKT·KT·LG U+ 망과 데이터 구간·QoS 속도별로 비교. '
+            f'{DATADATE} 기준 최저 {won(best[10])}원부터 LTE와의 차이, 12·24개월 총액까지 정리합니다.')
+    keywords = ('5G 알뜰폰, 5G 알뜰폰 요금제, 5G 요금제 추천, 알뜰폰 5G 최저가, 5G 무제한, 5G QoS, 5G 대용량, '
+                'LG U+망 5G, KT망 5G, SKT망 5G, 알뜰폰 최저가, 알뜰픽')
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '5G 알뜰폰 요금제', 'item': anchor},
+    ], qa, kind='WebPage', extra=carrier_itemlist(anchor, top, 'top10', '5G 알뜰폰 최저가'), date=GEN_DATE)
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">5G 알뜰폰</span>',
+        '5G · 속도·데이터 비교',
+        '5G 알뜰폰 요금제 최저가 총정리',
+        f'5G 알뜰폰 요금제 {n:,}개를 SKT·KT·LG U+ 망과 데이터 구간, QoS 속도별로 비교했습니다. '
+        f'속도와 데이터 제공량을 함께 놓고 12·24개월 총액으로 고르세요.',
+        f'5G {n:,}개 · {n_car}개사 · 평생할인 {n_life:,}개 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../5g/" data-ap-clk="guide">5G 알뜰폰 전체 요금제 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">5G 요금제</div><div class="tv">{n:,}개</div><div class="ts">{n_car}개사 · 최저 {won(best[10])}원~</div></div>
+      <div class="tile"><div class="tl">LG U+망</div><div class="tv">{len([r for r in rs if r[1] == 2]):,}개</div><div class="ts">5G 최다</div></div>
+      <div class="tile"><div class="tl">KT망</div><div class="tv">{len([r for r in rs if r[1] == 1]):,}개</div><div class="ts">평생할인 다수</div></div>
+      <div class="tile"><div class="tl">평생할인</div><div class="tv">{n_life:,}개</div><div class="ts">{("최저 " + won(life_best[10]) + "원~") if life_best else "—"}</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="5G 알뜰폰 고르기">
+    <p><b>5G 알뜰폰 요금제</b>는 {n:,}개로 LTE 요금제({n_lte:,}개)에 이어 큰 비중을 차지합니다. 5G는 같은 요금대에서 데이터 제공량이 큰 경우가 많고, 15GB 이상·100GB 이상 대용량 구간에 특히 많습니다. 통화 무제한 요금제도 {n_unlim:,}개 있습니다.</p>
+    <p><b>고를 때 확인할 것</b> — ① 내가 쓰는 지역의 5G 커버리지와 기기의 5G 지원 여부 ② 데이터 소진 후 QoS 속도(1·3·5·10Mbps) ③ 할인 기간(평생할인 vs 기간할인)과 24개월 총액 ④ 통화 제공량(무제한 vs 분 제공).</p>
+  </section>
+
+  <section id="net-table"><h2 class="sec-h2">5G 통신망별 요금제 수와 최저가</h2>
+    <p class="note">같은 5G라도 통신망(SKT·KT·LG U+)에 따라 요금제 수와 최저가가 다릅니다. 개별 통신사는 <a href="../../carriers/">통신사 45곳 페이지</a>에서 확인하세요.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>통신망</th><th>5G 요금제 수</th><th>통신사 수</th><th>최저 월 요금</th><th>평생할인</th><th>12개월 총액</th></tr></thead>
+    <tbody>{''.join(t1)}</tbody></table></div>
+  </section>
+
+  <section id="band-table"><h2 class="sec-h2">5G 데이터 구간별 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>데이터 구간</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t2)}</tbody></table></div>
+  </section>
+
+  <section id="qos-table"><h2 class="sec-h2">5G QoS 속도별 최저가</h2>
+    <p class="note">5G 요금제도 데이터를 다 쓰면 정해진 속도(QoS)로 계속 쓰는 경우가 많습니다. 속도별 비교와 체감 차이는 <a href="../unlimited-plans/">무제한 요금제 가이드</a>를 참고하세요.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>QoS</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th></tr></thead>
+    <tbody>{''.join(t3)}</tbody></table></div>
+  </section>
+
+  <section id="top-5g"><h2 class="sec-h2">5G 알뜰폰 최저가 TOP {len(top)}</h2>
+    <p class="note">5G 알뜰폰 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서입니다. 전체는 <a href="../../5g/">5G 알뜰폰 페이지</a>에서 볼 수 있습니다.</p>
+    <div class="plist" role="list" aria-label="5G 알뜰폰 최저가">{cards}</div>
+  </section>
+
+  <section id="top-5g-life"><h2 class="sec-h2">5G 평생할인 최저가 TOP {len(life_top)}</h2>
+    <p class="note">할인 기간이 없어 요금이 유지되는 5G 평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서입니다. 할인 기간이 있는 5G 요금제는 24개월 총액을 함께 보세요.</p>
+    <div class="plist" role="list" aria-label="5G 평생할인 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">5G는 지역·기기별 커버리지와 지원 여부가 다르며, 5G 요금제는 기간할인이 많아 할인 종료 후 정가로 오를 수 있습니다. 데이터 소진 후 QoS와 핫스팟 지원 여부도 요금제마다 다릅니다. 데이터·요금 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 신규 가이드 14: /guide/call-only/ ----------
+YOUTH_NAME_RE = re.compile(r'청소년|주니어|키즈|어린이|만 ?4세|만 ?12세')
+
+
+def build_guide_callonly():
+    gslug = 'guide/call-only'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    rs = sorted([r for r in ROWS if r[9] == 1 and 0 < r[5] <= 3 and not YOUTH_NAME_RE.search(str(r[3]))], key=g.sortkey)
+    n = len(rs); best = rs[0]; n_car = len({r[0] for r in rs})
+    life_rows = sorted([r for r in rs if g.is_life(r)], key=g.sortkey)
+    n_life = len(life_rows); life_best = life_rows[0] if life_rows else None
+    n_vu_all = len([r for r in ROWS if r[9] == 1])
+
+    bands = [('500MB 이하', lambda r: r[5] <= 0.5), ('500MB 초과 ~ 1GB', lambda r: 0.5 < r[5] <= 1),
+             ('1GB 초과 ~ 2GB', lambda r: 1 < r[5] <= 2), ('2GB 초과 ~ 3GB', lambda r: 2 < r[5] <= 3)]
+    t1 = []
+    for label, fn in bands:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t1.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+    t2 = []
+    for ni in range(3):
+        br = sorted([r for r in rs if r[1] == ni], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t2.append(f'<tr><th>{NET_NAMES[ni]}</th><td>{len(br):,}개</td><td>{len({r[0] for r in br})}개사</td>'
+                  f'<td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td></tr>')
+
+    top = rs[:10]
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    life_top = life_rows[:5]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(life_top))
+
+    qa = [
+        ('통화 무제한 저용량 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATADATE} 기준 음성 통화가 무제한이면서 데이터 3GB 이하인 알뜰폰 요금제는 {n:,}개(통신사 {n_car}개사)입니다. '
+         f'전체 통화 무제한 요금제 {n_vu_all:,}개 중 데이터가 적고 통화 위주인 요금제를 모은 것입니다. 청소년·자녀 전용 요금제는 제외했습니다.'),
+        ('통화 위주 저용량 요금제 최저가는?',
+         f'{DATADATE} 기준 현재 월 요금이 가장 낮은 요금제는 {CARRIERS[best[0]]} {best[3]}({best[4]}) 월 {won(best[10])}원입니다. '
+         f'초저가·0원 요금제는 선불·프로모션 조건과 유심비가 다르므로 신청 전 공식 안내를 확인하세요.'),
+        ('서브폰·업무용으로 어떤 요금제가 맞나요?',
+         '두 번째 번호·업무용 서브폰은 통화 무제한 + 1GB~3GB 데이터면 충분한 경우가 많습니다. '
+         f'1GB 이하 요금제는 {len([r for r in rs if r[5] <= 1]):,}개, 2~3GB 요금제는 {len([r for r in rs if r[5] > 1]):,}개입니다. '
+         '듀얼심·eSIM으로 한 기기에 두 번호를 쓰는 방법은 eSIM·듀얼심 가이드에서 확인하세요.'),
+        ('어르신·효도폰 요금제와 무엇이 다른가요?',
+         '어르신·효도폰은 데이터 1GB 이하·통화 무제한에 집중한 경우가 많아 효도폰 가이드에서 따로 정리했습니다. '
+         '이 페이지는 데이터 1~3GB를 함께 쓰는 서브폰·업무용·두 번째 번호까지 폭넓게 비교합니다.'),
+        ('통화 무제한 저용량 평생할인 최저가는?',
+         (f'평생할인 요금제는 {n_life:,}개이고, 가장 싼 요금제는 {CARRIERS[life_best[0]]} {life_best[3]}({life_best[4]}) 월 {won(life_best[10])}원입니다. '
+          f'평생할인은 할인 기간 없이 같은 월 요금이 유지되는 표기 기준의 요금제입니다.' if life_best else '수집 데이터에는 없습니다.')),
+    ]
+    title = '통화 무제한 저용량 알뜰폰 요금제 — 서브폰·업무용 최저가 비교 | 알뜰픽'
+    desc = (f'통화 무제한이면서 데이터 3GB 이하인 알뜰폰 요금제 {n:,}개({n_car}개사)를 500MB·1GB·2GB·3GB 구간별로 비교. '
+            f'{DATADATE} 기준 최저 {won(best[10])}원부터 12·24개월 총액으로 정리합니다.')
+    keywords = ('통화 무제한 저용량, 서브폰 요금제, 업무용 알뜰폰, 세컨폰 요금제, 두번째 번호 요금제, 알뜰폰 통화 무제한, '
+                '알뜰폰 1GB, 알뜰폰 3GB, 알뜰폰 최저가, 알뜰픽')
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '통화 무제한 저용량 요금제', 'item': anchor},
+    ], qa, kind='WebPage', extra=carrier_itemlist(anchor, top, 'top10', '통화 무제한·저용량 최저가'), date=GEN_DATE)
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">통화 위주·저용량</span>',
+        '통화 위주·저용량 · 서브폰·업무용',
+        '통화 무제한 저용량 알뜰폰 요금제 최저가',
+        f'통화는 무제한으로 쓰고 데이터는 3GB 이하로 충분한 서브폰·업무용·두 번째 번호용 알뜰폰 요금제 {n:,}개를 모았습니다. '
+        f'500MB·1GB·2GB·3GB 구간별 최저가와 12·24개월 총액을 비교하세요.',
+        f'통화 무제한 · 데이터 3GB 이하 {n:,}개 · {n_car}개사 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../unlimited-call/" data-ap-clk="guide">통화 무제한 요금제 전체 보기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">통화 무제한 · 3GB 이하</div><div class="tv">{n:,}개</div><div class="ts">{n_car}개사 · 최저 {won(best[10])}원~</div></div>
+      <div class="tile"><div class="tl">1GB 이하</div><div class="tv">{len([r for r in rs if r[5] <= 1]):,}개</div><div class="ts">최저 {won(sorted([r for r in rs if r[5] <= 1], key=g.sortkey)[0][10]) if [r for r in rs if r[5] <= 1] else 0}원~</div></div>
+      <div class="tile"><div class="tl">2~3GB</div><div class="tv">{len([r for r in rs if r[5] > 1]):,}개</div><div class="ts">서브폰·업무용</div></div>
+      <div class="tile"><div class="tl">평생할인</div><div class="tv">{n_life:,}개</div><div class="ts">{("최저 " + won(life_best[10]) + "원~") if life_best else "—"}</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="통화 위주 저용량 요금제 고르기">
+    <p><b>통화 무제한 저용량 요금제</b>는 음성 통화가 무제한이면서 데이터가 3GB 이하인 알뜰폰 요금제입니다. 서브폰, 업무용 두 번째 번호, 통화 위주 사용자에게 맞고, 데이터를 조금 더 쓴다면 1GB·2GB·3GB 구간을 고르면 됩니다.</p>
+    <p><b>고를 때 확인할 것</b> — ① 통화 무제한의 공정 사용 조건(일·월 통화량 제한) ② 데이터 소진 후 QoS 또는 과금 ③ 할인 기간(평생할인 여부) ④ 문자 제공량 ⑤ 유심·eSIM 비용과 셀프개통 방법.</p>
+  </section>
+
+  <section id="band-table"><h2 class="sec-h2">데이터 구간별 통화 무제한 최저가</h2>
+    <p class="note">모두 음성 통화가 무제한인 요금제 중 데이터 구간별로 현재 월 요금이 가장 낮은 요금제를 골랐습니다. ‘24개월 총액’은 할인 종료 후 정가와 확인된 유심비(1회)를 포함합니다.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>데이터 구간</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t1)}</tbody></table></div>
+  </section>
+
+  <section id="net-table"><h2 class="sec-h2">통신망별 통화 무제한 저용량 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>통신망</th><th>요금제 수</th><th>통신사 수</th><th>최저 월 요금</th></tr></thead>
+    <tbody>{''.join(t2)}</tbody></table></div>
+  </section>
+
+  <section id="top-callonly"><h2 class="sec-h2">통화 무제한 · 데이터 3GB 이하 최저가 TOP {len(top)}</h2>
+    <p class="note">통화 무제한·데이터 3GB 이하 요금제 {n:,}개 중 현재 월 요금이 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서입니다. 청소년·자녀 전용 요금제는 제외했습니다.</p>
+    <div class="plist" role="list" aria-label="통화 무제한 저용량 최저가">{cards}</div>
+  </section>
+
+  <section id="top-callonly-life"><h2 class="sec-h2">통화 무제한 저용량 평생할인 최저가 TOP {len(life_top)}</h2>
+    <p class="note">할인 기간이 없어 요금이 유지되는 평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서입니다. 어르신·효도폰용 통화 무제한·1GB 이하는 <a href="../senior-plans/">효도폰 가이드</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="통화 무제한 저용량 평생할인 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">‘통화 무제한’은 음성 통화 기준이며 공정 사용 조건(일·월 통화량 제한)과 문자 제공량은 요금제마다 다릅니다. 데이터 소진 후 과금·차단 조건과 기간할인 종료 후 정가도 함께 확인하세요. 데이터 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
+# ---------- 신규 가이드 15: /guide/under-20k/ ----------
+def build_guide_under20k():
+    gslug = 'guide/under-20k'
+    anchor = f'{BASE}{gslug}/'
+    prefix = '../../'
+    rs = sorted([r for r in ROWS if 10001 <= r[10] <= 20000], key=g.sortkey)
+    n = len(rs); best = rs[0]; n_car = len({r[0] for r in rs})
+    life_rows = sorted([r for r in rs if g.is_life(r)], key=g.sortkey)
+    n_life = len(life_rows); life_best = life_rows[0] if life_rows else None
+
+    pbands = [('10,001 ~ 12,000원', 10001, 12000), ('12,001 ~ 15,000원', 12001, 15000),
+              ('15,001 ~ 18,000원', 15001, 18000), ('18,001 ~ 20,000원', 18001, 20000)]
+    t1 = []
+    for label, lo, hi in pbands:
+        br = sorted([r for r in rs if lo <= r[10] <= hi], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t1.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td></tr>')
+    dbands = [('1GB 이하', lambda r: 0 < r[5] <= 1), ('1GB 초과 ~ 5GB', lambda r: 1 < r[5] <= 5),
+              ('5GB 초과 ~ 10GB', lambda r: 5 < r[5] <= 10), ('10GB 초과 ~ 15GB', lambda r: 10 < r[5] <= 15),
+              ('15GB 초과 ~ 50GB', lambda r: 15 < r[5] <= 50), ('50GB 초과 ~ 100GB', lambda r: 50 < r[5] <= 100),
+              ('100GB 초과', lambda r: r[5] > 100)]
+    t2 = []
+    for label, fn in dbands:
+        br = sorted([r for r in rs if fn(r)], key=g.sortkey)
+        if not br:
+            continue
+        b = br[0]
+        t2.append(f'<tr><th>{label}</th><td>{len(br):,}개</td><td>월 {won(b[10])}원<br><span class="small">{plan_cell(b, 28)}</span></td>'
+                  f'<td>{won(g.total_for(b, 12))}원</td><td>{won(g.total_for(b, 24))}원</td></tr>')
+
+    top = rs[:10]
+    cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(top))
+    big = sorted([r for r in rs if r[5] > 100], key=g.sortkey)[:5]
+    big_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(big))
+    life_top = life_rows[:5]
+    life_cards = ''.join(g.card_html(r, i + 1, {}) for i, r in enumerate(life_top))
+
+    qa = [
+        ('월 1만~2만원대 알뜰폰 요금제는 몇 개인가요?',
+         f'{DATADATE} 기준 현재 월 요금이 10,001원~20,000원인 알뜰폰 요금제는 {n:,}개(통신사 {n_car}개사)입니다. '
+         f'이 중 평생할인 요금제는 {n_life:,}개이고, 1만 원 이하 요금제는 별도 가이드에서 확인할 수 있습니다.'),
+        ('1만~2만원대 최저가는 얼마인가요?',
+         f'{DATADATE} 기준 이 구간에서 현재 월 요금이 가장 낮은 요금제는 {CARRIERS[best[0]]} {best[3]}({best[4]}) 월 {won(best[10])}원입니다. '
+         f'기간할인 요금제는 할인 종료 후 정가로 오르므로 12개월 총액 {won(g.total_for(best, 12))}원, 24개월 총액 {won(g.total_for(best, 24))}원을 함께 확인하세요.'),
+        ('2만 원 이하로 100GB 이상 쓸 수 있나요?',
+         f'가능합니다. 월 10,001~20,000원이면서 데이터가 100GB를 넘는 요금제는 {len(big)}개가 넘고( {len([r for r in rs if r[5] > 100]):,}개), '
+         f'최저가는 {CARRIERS[big[0][0]]} {big[0][3]}({big[0][4]}) 월 {won(big[0][10])}원입니다. 다만 기간할인이라 할인 후 정가가 오를 수 있습니다.'),
+        ('1만 원 이하 요금제와 어떻게 다른가요?',
+         '1만 원 이하 요금제는 0원·초저가 프로모션이 많고 데이터가 적은 경우가 많습니다. 1만~2만원대는 데이터 5~15GB·통화 무제한 요금제가 많아, '
+         '조금 더 내고 데이터·통화 여유를 얻는 구간입니다. 1만 원 이하 전체는 월 1만 원 이하 가이드에서 볼 수 있습니다.'),
+        ('1만~2만원대 평생할인 최저가는?',
+         (f'평생할인 요금제는 {n_life:,}개이고, 가장 싼 요금제는 {CARRIERS[life_best[0]]} {life_best[3]}({life_best[4]}) 월 {won(life_best[10])}원입니다. '
+          f'평생할인은 할인 기간이 없어 같은 월 요금이 유지되는 표기 기준의 요금제입니다.' if life_best else '수집 데이터에는 없습니다.')),
+    ]
+    title = '월 1만~2만원대 알뜰폰 요금제 최저가 — 데이터 구간별 비교 | 알뜰픽'
+    desc = (f'현재 월 10,001~20,000원 알뜰폰 요금제 {n:,}개({n_car}개사)를 가격대·데이터 구간별로 정리. '
+            f'{DATADATE} 기준 최저 {won(best[10])}원부터 5GB·10GB·15GB·100GB 이상과 평생할인까지 비교합니다.')
+    keywords = ('알뜰폰 2만원대, 알뜰폰 1만원대, 알뜰폰 2만원 요금제, 2만원 이하 알뜰폰, 알뜰폰 10GB, 알뜰폰 15GB, 알뜰폰 100GB, '
+                '알뜰폰 최저가, 알뜰요금제, 알뜰픽')
+    ld = guide_jsonld(anchor, title, desc, [
+        {'@type': 'ListItem', 'position': 1, 'name': '알뜰픽', 'item': BASE},
+        {'@type': 'ListItem', 'position': 2, 'name': '알뜰폰 가이드', 'item': f'{BASE}guide/'},
+        {'@type': 'ListItem', 'position': 3, 'name': '월 1만~2만원대 알뜰폰', 'item': anchor},
+    ], qa, kind='WebPage', extra=carrier_itemlist(anchor, top, 'top10', '월 1만~2만원대 알뜰폰 최저가'), date=GEN_DATE)
+
+    head = guide_header(
+        gslug,
+        '<a href="../">알뜰폰 가이드</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">1만~2만원대</span>',
+        '1만~2만원대 · 가성비 구간',
+        '월 1만~2만원대 알뜰폰 요금제 최저가',
+        f'현재 월 요금이 10,001원~20,000원인 알뜰폰 요금제 {n:,}개를 가격대와 데이터 구간별로 정리했습니다. '
+        f'1만~2만원대에서 5GB·10GB·15GB·100GB 이상과 평생할인을 12·24개월 총액으로 비교하세요.',
+        f'1만~2만원대 {n:,}개 · {n_car}개사 · {DATADATE} 기준',
+        f'<a class="maincta" href="../../" data-ap-clk="guide">알뜰픽 메인 앱에서 내 조건으로 찾기 →</a>', prefix)
+
+    extra = f"""
+  <section class="summary" aria-label="요약 수치">
+    <div class="tiles">
+      <div class="tile"><div class="tl">1만~2만원대</div><div class="tv">{n:,}개</div><div class="ts">{n_car}개사 · 최저 {won(best[10])}원~</div></div>
+      <div class="tile"><div class="tl">5GB 초과 ~ 15GB</div><div class="tv">{len([r for r in rs if 5 < r[5] <= 15]):,}개</div><div class="ts">보통 사용량</div></div>
+      <div class="tile"><div class="tl">100GB 초과</div><div class="tv">{len([r for r in rs if r[5] > 100]):,}개</div><div class="ts">최저 {won(big[0][10]) if big else 0}원~</div></div>
+      <div class="tile"><div class="tl">평생할인</div><div class="tv">{n_life:,}개</div><div class="ts">{("최저 " + won(life_best[10]) + "원~") if life_best else "—"}</div></div>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="1만~2만원대 요금제 고르기">
+    <p><b>월 1만~2만원대 알뜰폰 요금제</b>는 {n:,}개로 전체 수집 요금제의 약 {pct(n, len(ROWS))}%입니다. 0원·초저가 중심인 1만 원 이하와 달리 데이터 5~15GB와 통화 무제한 요금제가 많아, 조금 더 내고 사용량 여유를 얻는 구간입니다.</p>
+    <p><b>비교 기준</b> — ‘현재 월 요금’은 통신사 표시 할인가(페이백 미반영)이고, 기간할인 요금제는 할인 기간이 끝나면 정가로 오릅니다. ‘12·24개월 총액’은 할인 기간은 현재 월 요금, 할인 종료 후는 정가로 합산하고 확인된 유심비(1회)를 더한 값입니다.</p>
+  </section>
+
+  <section id="price-table"><h2 class="sec-h2">가격대별 요금제 수와 최저가</h2>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>가격대</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th></tr></thead>
+    <tbody>{''.join(t1)}</tbody></table></div>
+  </section>
+
+  <section id="data-table"><h2 class="sec-h2">1만~2만원대 데이터 구간별 최저가</h2>
+    <p class="note">현재 월 10,001~20,000원 요금제 {n:,}개를 데이터 구간별로 나눠 현재 월 요금이 가장 낮은 요금제를 골랐습니다. 같은 가격이면 데이터가 많은 순서입니다.</p>
+    <div class="tablewrap"><table class="dtable"><thead><tr><th>데이터 구간</th><th>요금제 수</th><th>최저 월 요금</th><th>12개월 총액</th><th>24개월 총액</th></tr></thead>
+    <tbody>{''.join(t2)}</tbody></table></div>
+  </section>
+
+  <section id="top-under20k"><h2 class="sec-h2">월 1만~2만원대 알뜰폰 최저가 TOP {len(top)}</h2>
+    <p class="note">현재 월 요금이 10,001~20,000원인 요금제 {n:,}개 중 낮은 순서로 {len(top)}개입니다. 같은 가격이면 데이터가 많은 순서입니다. 1만 원 이하는 <a href="../budget-under-10k/">월 1만 원 이하 가이드</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="월 1만~2만원대 알뜰폰 최저가">{cards}</div>
+  </section>
+
+  <section id="top-under20k-100gb"><h2 class="sec-h2">1만~2만원대 · 100GB 초과 최저가 TOP {len(big)}</h2>
+    <p class="note">2만 원 이하에서 대용량을 찾는다면 이 5개를 먼저 보세요. 할인 종료 후 정가가 오르는 기간할인 요금제가 많으므로 12·24개월 총액을 꼭 확인하세요. 전체는 <a href="../../100gb/">100GB 이상 전체 보기 →</a>에서 확인할 수 있습니다.</p>
+    <div class="plist" role="list" aria-label="1만~2만원대 100GB 초과 최저가">{big_cards}</div>
+  </section>
+
+  <section id="top-under20k-life"><h2 class="sec-h2">1만~2만원대 평생할인 최저가 TOP {len(life_top)}</h2>
+    <p class="note">할인 기간이 없어 요금이 유지되는 평생할인 요금제 {n_life:,}개 중 현재 월 요금이 낮은 순서입니다. 평생할인과 기간할인의 계산법은 <a href="../lifetime-vs-promo/">평생요금제 vs 기간할인 가이드</a>에서 확인하세요.</p>
+    <div class="plist" role="list" aria-label="1만~2만원대 평생할인 최저가">{life_cards}</div>
+  </section>
+
+  <section class="faq" aria-label="자주 묻는 질문">
+    <h2 class="sec-h2">자주 묻는 질문</h2>
+    {faq_html(qa)}
+  </section>
+
+  <section class="disclaimer">
+    <div class="box warn"><h3>가입 전 꼭 확인하세요</h3>
+      <p class="small">1만~2만원대에는 기간할인(할인 종료 후 정가 인상)과 평생할인이 섞여 있습니다. ‘현재 월 요금’은 표시 할인가(페이백 미반영)이고, 유심·eSIM 비용과 약정·조건은 요금제마다 다릅니다. 데이터 기준일 {DATADATE}.</p>
+    </div>
+  </section>
+"""
+    body = head + guide_footer(gslug, prefix, extra)
+    return page(anchor, prefix, title, desc, keywords, 'index, follow', ld, body)
+
+
 # =====================================================================
 # llms.txt — LLM·검색 크롤러용 사이트 요약 (매일 자동 재생성)
 # =====================================================================
@@ -2052,6 +2759,11 @@ def main():
         ('guide/phone-plus-mvno', build_guide_phone),
         ('guide/dual-sim', build_guide_dualsim),
         ('guide/senior-plans', build_guide_senior),
+        ('guide/data-10gb', build_guide_data10),
+        ('guide/data-100gb', build_guide_data100),
+        ('guide/5g-mvno', build_guide_5g),
+        ('guide/call-only', build_guide_callonly),
+        ('guide/under-20k', build_guide_under20k),
         ('guide/internet-bundle', build_guide_bundle),
         ('guide/self-activation', build_guide_activation),
     ]
