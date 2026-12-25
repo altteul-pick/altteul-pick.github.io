@@ -523,7 +523,7 @@ def build_guide_hub():
         ('5g-mvno', '5G 알뜰폰 요금제 최저가 총정리 — 망·데이터·QoS 비교',
          f'5G 알뜰폰 요금제 {len([r for r in ROWS if r[2] == 1]):,}개를 SKT·KT·LG U+ 망과 데이터 구간·QoS별로 비교.'),
         ('call-only', '통화 무제한 저용량 알뜰폰 — 서브폰·업무용 최저가',
-         f'통화 무제한·데이터 3GB 이하 요금제 {len([r for r in ROWS if r[9] == 1 and 0 < r[5] <= 3]):,}개를 500MB·1GB·2GB·3GB 구간별로 비교. 서브폰·업무용.'),
+         f'통화 무제한·데이터 3GB 이하 요금제 {len([r for r in ROWS if r[9] == 1 and 0 < r[5] <= 3 and not YOUTH_NAME_RE.search(str(r[3]))]):,}개를 500MB·1GB·2GB·3GB 구간별로 비교. 서브폰·업무용.'),
         ('under-20k', '월 1만~2만원대 알뜰폰 요금제 최저가 — 데이터 구간별',
          f'현재 월 10,001~20,000원 요금제 {len([r for r in ROWS if 10001 <= r[10] <= 20000]):,}개를 가격대·데이터 구간별로 정리.'),
         ('internet-bundle', 'SK·KT·LG 인터넷 결합 되는 알뜰폰 비교 가이드',
