@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-알뜰픽(altteul-pick.github.io) 정적 SEO 랜딩 재생성 스크립트 (2026-12-26)
+알뜰픽(altteul-pick.github.io) 정적 SEO 랜딩 재생성 스크립트 (2026-12-27)
   · index.html의 const DATA(현행 5,109건·45개사)를 읽어
     1) 기존 27개 키워드 랜딩 페이지를 최신 수치로 다시 만들고
     2) 인터넷 결합 SEO 랜딩(/combine/, /combine/skb/, /combine/uplus/, /combine/kt/)을 새로 만든다.
@@ -9,7 +9,7 @@
     twitter:card=summary_large_image, JSON-LD @graph(WebPage+BreadcrumbList+ItemList+FAQPage),
     정적 본문(요약·표·FAQ), /combine/ 교차 내부 링크, about/privacy/sitemap 푸터,
     GA4 2종(G-CRRJ5RSWRH · G-7VG4YD7SJX, ?noview=1·?notrack·pick_notrack·ga_disable·봇 제외).
-  · sitemap.xml(기존 URL 100% 보존 + combine 4개 추가, lastmod 2026-12-26)와
+  · sitemap.xml(기존 URL 100% 보존 + combine 4개 추가, lastmod 2026-12-27)와
     index.html의 검색어별 최저가(seo-nav) 링크도 함께 갱신한다.
   · 재실행: python3 scripts/gen_combine_seo.py
 """
@@ -20,9 +20,9 @@ from datetime import datetime, timedelta, timezone
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 BASE = 'https://altteul-pick.github.io/'
-LASTMOD = '2026-12-26'
-DATADATE = '2026-12-26'
-ASOF = '2026-12-26 04:30 KST'
+LASTMOD = '2026-12-27'
+DATADATE = '2026-12-27'
+ASOF = '2026-12-27 04:30 KST'
 COMB_DATE = '2026-12-24'  # 인터넷 결합 공식 안내 확인일(재확인 전까지 유지)
 # sitemap.xml <lastmod> — 스크립트를 실제로 재생성한 날짜(KST). 매일 04:30 자동 갱신 때도 그날 날짜로 자동 반영된다.
 GEN_DATE = (datetime.now(timezone.utc) + timedelta(hours=9)).strftime('%Y-%m-%d')
