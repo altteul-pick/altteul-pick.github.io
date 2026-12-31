@@ -1,12 +1,12 @@
 {
  "schema": "altteul-pick-lifetime-lowest-history/v1",
- "asof": "2026-12-31",
+ "asof": "2027-01-01",
  "note": "2026-12-22 수집 데이터에 과거 가격 시계열이 없어 2026-12-22 1회차 스냅샷부터 시작했습니다. 하루 1회 같은 형식의 스냅샷을 history 배열에 추가해 역대 최저가 갱신을 추적합니다.",
  "segments": [
   {
    "key": "1gb",
    "label": "1GB+",
-   "lifetimeCount": 604,
+   "lifetimeCount": 591,
    "top5": [
     {
      "carrier": "모나",
@@ -58,7 +58,7 @@
   {
    "key": "5gb",
    "label": "5GB+",
-   "lifetimeCount": 491,
+   "lifetimeCount": 481,
    "top5": [
     {
      "carrier": "아이즈모바일",
@@ -110,7 +110,7 @@
   {
    "key": "7gb1",
    "label": "7GB+ · 1Mbps",
-   "lifetimeCount": 121,
+   "lifetimeCount": 119,
    "top5": [
     {
      "carrier": "KG모바일",
@@ -162,7 +162,7 @@
   {
    "key": "11gb3",
    "label": "11GB+매일2GB · 3Mbps",
-   "lifetimeCount": 39,
+   "lifetimeCount": 38,
    "top5": [
     {
      "carrier": "찬스모바일",
@@ -214,7 +214,7 @@
   {
    "key": "15gb3",
    "label": "15GB+ · 3Mbps",
-   "lifetimeCount": 73,
+   "lifetimeCount": 72,
    "top5": [
     {
      "carrier": "아이즈모바일",
@@ -232,7 +232,7 @@
      "dataText": "월 15GB + 3Mbps",
      "qos": "3Mbps",
      "voice": "100분",
-     "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ0018381"
+     "url": "https://www.moyoplan.com/plans/39234?perceivedToggle=true"
     },
     {
      "carrier": "아이즈모바일",
@@ -250,7 +250,7 @@
      "dataText": "월 15GB + 3Mbps",
      "qos": "3Mbps",
      "voice": "300분",
-     "url": "https://mobilemona.co.kr/view/plan/rate_detail.aspx?gdcd=LPZ1004587"
+     "url": "https://www.moyoplan.com/plans/37975?perceivedToggle=true"
     },
     {
      "carrier": "KG모바일",
@@ -266,7 +266,7 @@
   {
    "key": "100gb5",
    "label": "100GB+ · 5Mbps",
-   "lifetimeCount": 58,
+   "lifetimeCount": 56,
    "top5": [
     {
      "carrier": "KG모바일",
@@ -324,8 +324,8 @@
  ],
  "extra": {
   "unlimitedAllPlans": 7,
-  "lifetimeTotal": 619,
-  "totalPlans": 5081
+  "lifetimeTotal": 604,
+  "totalPlans": 5092
  },
  "history": [
   {
@@ -448,6 +448,19 @@
   {
    "date": "2026-12-31",
    "lifetimeTotal": 619,
+   "lowest": {
+    "1gb": 500,
+    "5gb": 550,
+    "7gb1": 6500,
+    "11gb3": 22750,
+    "15gb3": 18900,
+    "100gb5": 25800,
+    "unlim": null
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "lifetimeTotal": 604,
    "lowest": {
     "1gb": 500,
     "5gb": 550,
