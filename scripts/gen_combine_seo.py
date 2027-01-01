@@ -20,9 +20,9 @@ from datetime import datetime, timedelta, timezone
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 BASE = 'https://altteul-pick.github.io/'
-LASTMOD = '2027-01-01'
-DATADATE = '2027-01-01'
-ASOF = '2027-01-01 04:30 KST'
+LASTMOD = '2027-01-02'
+DATADATE = '2027-01-02'
+ASOF = '2027-01-02 04:30 KST'
 COMB_DATE = '2026-12-24'  # 인터넷 결합 공식 안내 확인일(재확인 전까지 유지)
 # sitemap.xml <lastmod> — 스크립트를 실제로 재생성한 날짜(KST). 매일 04:30 자동 갱신 때도 그날 날짜로 자동 반영된다.
 GEN_DATE = (datetime.now(timezone.utc) + timedelta(hours=9)).strftime('%Y-%m-%d')
